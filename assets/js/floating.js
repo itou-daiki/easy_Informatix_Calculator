@@ -81,12 +81,16 @@ class FloatingPointConverter {
                 }
                 binaryStr = NumberFormatter.decimalToBinaryFraction(Math.abs(decimalValue));
             } else {
-                // 2進数入力の検証（負の数は非対応）
-                if (!this.inputValue.match(/^[01]+\.[01]+$/)) {
-                    throw new Error('有効な2進数形式で入力してください（例: 0.1101）');
+                // 2進数入力の検証（負の数・整数のみにも対応）
+                const isNegativeBinary = this.inputValue.startsWith('-');
+                const absBinaryInput = isNegativeBinary ? this.inputValue.substring(1) : this.inputValue;
+                if (!absBinaryInput.match(/^[01]+\.?[01]*$/)) {
+                    throw new Error('有効な2進数形式で入力してください（例: 0.1101, 11.01, -1.01）');
                 }
-                binaryStr = this.inputValue;
-                decimalValue = this.binaryToDecimal(this.inputValue);
+                // 小数点がない場合は .0 を付加
+                binaryStr = absBinaryInput.includes('.') ? absBinaryInput : absBinaryInput + '.0';
+                decimalValue = this.binaryToDecimal(binaryStr);
+                if (isNegativeBinary) decimalValue = -decimalValue;
             }
 
             if (decimalValue === 0) {
@@ -333,7 +337,7 @@ class FloatingPointConverter {
     }
 
     generateNormalizationContent(binaryStr, normalized, absDecimal) {
-        const direction = normalized.exponent >= 0 ? '右' : '左';
+        const direction = normalized.exponent >= 0 ? '左' : '右';
         const shiftAmount = Math.abs(normalized.exponent);
         const expSuper = NumberFormatter.toSuperscript(normalized.exponent);
 
@@ -626,10 +630,76 @@ class FloatingPointConverter {
     }
 }
 
+// 浮動小数点数の練習問題管理
+class FloatingQuizManager {
+    constructor() {
+        this.quizzes = [
+            {
+                id: 'q1',
+                getAnswer: () => document.getElementById('fp-answer-q1')?.value?.trim(),
+                correct: '128',
+                explanation: '2.0 = 1.0 × 2¹ なので、指数は1。バイアス付き指数 = 1 + 127 = 128'
+            },
+            {
+                id: 'q2',
+                getAnswer: () => document.getElementById('fp-answer-q2')?.value?.trim(),
+                correct: '126',
+                explanation: '0.5 = 1.0 × 2⁻¹ なので、指数は-1。バイアス付き指数 = -1 + 127 = 126'
+            },
+            {
+                id: 'q3',
+                getAnswer: () => document.getElementById('fp-answer-q3')?.value,
+                correct: 'all0',
+                explanation: '無限大: 指数部がすべて1、仮数部がすべて0。仮数部が0でない場合はNaN（非数）になります。符号部で+∞(0)と-∞(1)を区別します。'
+            }
+        ];
+        this.init();
+    }
+
+    init() {
+        this.quizzes.forEach(quiz => {
+            const checkBtn = document.getElementById(`fp-check-${quiz.id}`);
+            if (checkBtn) {
+                checkBtn.addEventListener('click', () => this.checkAnswer(quiz));
+            }
+        });
+    }
+
+    checkAnswer(quiz) {
+        const answer = quiz.getAnswer();
+        const resultDiv = document.getElementById(`fp-result-${quiz.id}`);
+        if (!resultDiv) return;
+
+        if (!answer) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-warning">
+                    <p class="font-bold">回答を入力してください</p>
+                </div>
+            `;
+            return;
+        }
+
+        const isCorrect = answer == quiz.correct;
+
+        resultDiv.innerHTML = `
+            <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
+                <p class="font-bold mb-2">${isCorrect ? '✅ 正解です！' : '❌ 不正解です'}</p>
+                <p class="text-sm">${quiz.explanation}</p>
+                ${!isCorrect ? `<p class="text-sm mt-2">正解: ${quiz.correct}</p>` : ''}
+            </div>
+        `;
+    }
+}
+
 // ページ読み込み時の初期化
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('fp-input')) {
         window.floatingPointConverter = new FloatingPointConverter();
+    }
+
+    // 練習問題の初期化
+    if (document.getElementById('fp-check-q1')) {
+        window.floatingQuizManager = new FloatingQuizManager();
     }
 
     // タブマネージャーの初期化

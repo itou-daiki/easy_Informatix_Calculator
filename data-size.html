@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
+
 <body class="bg-gray-50 dark:bg-gray-900">
     <!-- ヘッダー -->
     <header class="bg-white dark:bg-gray-800">
@@ -19,7 +21,8 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">単位変換と計算</p>
                 </div>
             </div>
-            <button id="theme-toggle" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+            <button id="theme-toggle"
+                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
                 <!-- ダークモード切り替え -->
             </button>
         </div>
@@ -59,12 +62,42 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td>ビット</td><td>bit, b</td><td>1</td><td>1/8</td></tr>
-                            <tr><td>バイト</td><td>Byte, B</td><td>8</td><td>1</td></tr>
-                            <tr><td>キロバイト</td><td>KB</td><td>8,192</td><td>1,024</td></tr>
-                            <tr><td>メガバイト</td><td>MB</td><td>8,388,608</td><td>1,048,576</td></tr>
-                            <tr><td>ギガバイト</td><td>GB</td><td>8,589,934,592</td><td>1,073,741,824</td></tr>
-                            <tr><td>テラバイト</td><td>TB</td><td>-</td><td>1,099,511,627,776</td></tr>
+                            <tr>
+                                <td>ビット</td>
+                                <td>bit, b</td>
+                                <td>1</td>
+                                <td>1/8</td>
+                            </tr>
+                            <tr>
+                                <td>バイト</td>
+                                <td>Byte, B</td>
+                                <td>8</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>キロバイト</td>
+                                <td>KB</td>
+                                <td>8,192</td>
+                                <td>1,024</td>
+                            </tr>
+                            <tr>
+                                <td>メガバイト</td>
+                                <td>MB</td>
+                                <td>8,388,608</td>
+                                <td>1,048,576</td>
+                            </tr>
+                            <tr>
+                                <td>ギガバイト</td>
+                                <td>GB</td>
+                                <td>8,589,934,592</td>
+                                <td>1,073,741,824</td>
+                            </tr>
+                            <tr>
+                                <td>テラバイト</td>
+                                <td>TB</td>
+                                <td>-</td>
+                                <td>1,099,511,627,776</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -88,7 +121,7 @@
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">📷 画像</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">データ量 =</p>
                         <div class="code-block text-xs">
-幅 × 高さ × 色深度 ÷ 8
+                            幅 × 高さ × 色深度 ÷ 8
                         </div>
                         <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">
                             例: 1920×1080ピクセル、24bit色
@@ -99,9 +132,9 @@
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">🎵 音声</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">データ量 =</p>
                         <div class="code-block text-xs">
-サンプリングレート ×<br>
-ビット深度 ×<br>
-チャンネル数 × 時間 ÷ 8
+                            サンプリングレート ×<br>
+                            ビット深度 ×<br>
+                            チャンネル数 × 時間 ÷ 8
                         </div>
                         <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">
                             例: 44.1kHz、16bit、ステレオ
@@ -112,9 +145,9 @@
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">🎬 動画</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">データ量 =</p>
                         <div class="code-block text-xs">
-(画像データ量 ×<br>
-フレームレート + 音声) ×<br>
-時間
+                            映像 = 1フレーム画像データ量<br>
+                            　　× フレームレート × 秒数<br>
+                            動画 = 映像 + 音声データ量
                         </div>
                         <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">
                             例: 1920×1080、30fps、音声付き
@@ -295,7 +328,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">フレームレート (fps)</label>
+                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">フレームレート
+                            (fps)</label>
                         <select id="video-fps" class="input-field">
                             <option value="24">24fps (映画)</option>
                             <option value="30" selected>30fps (標準)</option>
@@ -339,7 +373,11 @@
             <p class="mb-2 text-gray-600 dark:text-gray-400">データ量学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 <a href="index.html" class="text-primary hover:underline">ホーム</a> |
-                <a href="https://forms.gle/example" target="_blank" class="text-primary hover:underline">フィードバック</a>
+                <a href="base-conversion.html" class="text-primary hover:underline">基数変換</a> |
+                <a href="logical-operations.html" class="text-primary hover:underline">論理演算</a> |
+                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
+                <a href="complement.html" class="text-primary hover:underline">2の補数</a> |
+                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数</a>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 © 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
@@ -350,4 +388,5 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/data.js"></script>
 </body>
+
 </html>

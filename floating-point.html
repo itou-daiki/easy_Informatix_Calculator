@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
+
 <body class="bg-gray-50 dark:bg-gray-900">
     <!-- ヘッダー -->
     <header class="bg-white dark:bg-gray-800">
@@ -19,7 +21,8 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">IEEE 754標準</p>
                 </div>
             </div>
-            <button id="theme-toggle" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+            <button id="theme-toggle"
+                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
                 <!-- ダークモード切り替え -->
             </button>
         </div>
@@ -50,10 +53,22 @@
                     <div class="step-card">
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">16ビット（半精度）</h4>
                         <table class="w-full text-sm">
-                            <tr><td class="py-1">符号部</td><td class="font-bold">1ビット</td></tr>
-                            <tr><td class="py-1">指数部</td><td class="font-bold">5ビット</td></tr>
-                            <tr><td class="py-1">仮数部</td><td class="font-bold">10ビット</td></tr>
-                            <tr><td class="py-1">バイアス</td><td class="font-bold">15</td></tr>
+                            <tr>
+                                <td class="py-1">符号部</td>
+                                <td class="font-bold">1ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">指数部</td>
+                                <td class="font-bold">5ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">仮数部</td>
+                                <td class="font-bold">10ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">バイアス</td>
+                                <td class="font-bold">15</td>
+                            </tr>
                         </table>
                         <p class="text-xs text-gray-500 dark:text-gray-500 mt-2">GPU・機械学習で使用</p>
                     </div>
@@ -61,10 +76,22 @@
                     <div class="step-card border-primary">
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">32ビット（単精度）</h4>
                         <table class="w-full text-sm">
-                            <tr><td class="py-1">符号部</td><td class="font-bold">1ビット</td></tr>
-                            <tr><td class="py-1">指数部</td><td class="font-bold">8ビット</td></tr>
-                            <tr><td class="py-1">仮数部</td><td class="font-bold">23ビット</td></tr>
-                            <tr><td class="py-1">バイアス</td><td class="font-bold">127</td></tr>
+                            <tr>
+                                <td class="py-1">符号部</td>
+                                <td class="font-bold">1ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">指数部</td>
+                                <td class="font-bold">8ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">仮数部</td>
+                                <td class="font-bold">23ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">バイアス</td>
+                                <td class="font-bold">127</td>
+                            </tr>
                         </table>
                         <p class="text-xs text-gray-500 dark:text-gray-500 mt-2">最も一般的</p>
                     </div>
@@ -72,10 +99,22 @@
                     <div class="step-card">
                         <h4 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">64ビット（倍精度）</h4>
                         <table class="w-full text-sm">
-                            <tr><td class="py-1">符号部</td><td class="font-bold">1ビット</td></tr>
-                            <tr><td class="py-1">指数部</td><td class="font-bold">11ビット</td></tr>
-                            <tr><td class="py-1">仮数部</td><td class="font-bold">52ビット</td></tr>
-                            <tr><td class="py-1">バイアス</td><td class="font-bold">1023</td></tr>
+                            <tr>
+                                <td class="py-1">符号部</td>
+                                <td class="font-bold">1ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">指数部</td>
+                                <td class="font-bold">11ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">仮数部</td>
+                                <td class="font-bold">52ビット</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1">バイアス</td>
+                                <td class="font-bold">1023</td>
+                            </tr>
                         </table>
                         <p class="text-xs text-gray-500 dark:text-gray-500 mt-2">高精度計算用</p>
                     </div>
@@ -109,7 +148,7 @@
                 <div class="step-card">
                     <h3 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">計算式</h3>
                     <div class="code-block">
-値 = (-1)^符号 × (1 + 仮数部/2^仮数部ビット数) × 2^(指数部-バイアス)
+                        値 = (-1)^符号 × (1 + 仮数部/2^仮数部ビット数) × 2^(指数部-バイアス)
                     </div>
                 </div>
             </div>
@@ -161,7 +200,8 @@
                 <div class="mb-6">
                     <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">数値を入力</label>
                     <div class="flex gap-3">
-                        <input type="text" id="fp-input" class="input-field flex-1" placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
+                        <input type="text" id="fp-input" class="input-field flex-1"
+                            placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
                         <button id="convert-btn" class="btn-primary px-8">変換実行</button>
                     </div>
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
@@ -207,39 +247,48 @@
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                             ヒント: 2.0 = 1.0 × 2¹
                         </p>
-                        <input type="number" class="input-field mb-2" placeholder="答えを入力">
-                        <p class="text-sm text-green-600 dark:text-green-400">
-                            正解: 128 (指数1 + バイアス127)
-                        </p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="number" id="fp-answer-q1" class="input-field" placeholder="答えを入力">
+                            <button id="fp-check-q1" class="btn-primary">正解確認</button>
+                        </div>
+                        <div id="fp-result-q1" class="mt-3"></div>
                     </div>
 
                     <!-- 問題2 -->
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題2: 0.5の表現</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300">
-                            <strong>0.5のバイアス付き指数部は？</strong>
+                            <strong>0.5をIEEE 754形式（32bit）で表現した場合、バイアス付き指数部は？</strong>
                         </p>
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                             ヒント: 0.5 = 1.0 × 2⁻¹
                         </p>
-                        <input type="number" class="input-field mb-2" placeholder="答えを入力">
-                        <p class="text-sm text-green-600 dark:text-green-400">
-                            正解: 126 (指数-1 + バイアス127)
-                        </p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="number" id="fp-answer-q2" class="input-field" placeholder="答えを入力">
+                            <button id="fp-check-q2" class="btn-primary">正解確認</button>
+                        </div>
+                        <div id="fp-result-q2" class="mt-3"></div>
                     </div>
 
                     <!-- 問題3 -->
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題3: 特殊値</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300">
-                            <strong>無限大を表現する場合、指数部と仮数部はどうなる？</strong>
+                            <strong>IEEE 754（32bit）で無限大を表現する場合、指数部はすべて1（11111111）です。では、仮数部はどうなりますか？</strong>
                         </p>
-                        <div class="text-sm text-green-600 dark:text-green-400 mt-4 space-y-1">
-                            <p><strong>正解:</strong></p>
-                            <p>• 指数部: すべて1 (32bitの場合 11111111)</p>
-                            <p>• 仮数部: すべて0</p>
-                            <p>• 符号部で正の無限大(0)か負の無限大(1)を区別</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            ヒント: 仮数部がすべて0でない場合はNaN（非数）になります
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <select id="fp-answer-q3" class="input-field">
+                                <option value="">選択してください</option>
+                                <option value="all0">すべて0</option>
+                                <option value="all1">すべて1</option>
+                                <option value="any">任意の値</option>
+                            </select>
+                            <button id="fp-check-q3" class="btn-primary">正解確認</button>
                         </div>
+                        <div id="fp-result-q3" class="mt-3"></div>
                     </div>
                 </div>
             </div>
@@ -252,8 +301,11 @@
             <p class="mb-2 text-gray-600 dark:text-gray-400">浮動小数点数学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 <a href="index.html" class="text-primary hover:underline">ホーム</a> |
-                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算学習</a> |
-                <a href="https://forms.gle/example" target="_blank" class="text-primary hover:underline">フィードバック</a>
+                <a href="base-conversion.html" class="text-primary hover:underline">基数変換</a> |
+                <a href="data-size.html" class="text-primary hover:underline">データ量</a> |
+                <a href="logical-operations.html" class="text-primary hover:underline">論理演算</a> |
+                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
+                <a href="complement.html" class="text-primary hover:underline">2の補数</a>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 © 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
@@ -264,4 +316,5 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/floating.js"></script>
 </body>
+
 </html>

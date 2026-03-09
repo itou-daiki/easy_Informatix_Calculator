@@ -222,7 +222,7 @@ ${positiveBinary} → ${onesComp}
                         <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ3: 1を加算（2の補数）</h4>
                         <div class="code-block">
   ${onesComp}<br>
-+ 00000001<br>
++ ${'1'.padStart(bits, '0')}<br>
 = ${twosComp}
                         </div>
                     </div>

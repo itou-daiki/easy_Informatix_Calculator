@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
+
 <body class="bg-gray-50 dark:bg-gray-900">
     <!-- ヘッダー -->
     <header class="bg-white dark:bg-gray-800">
@@ -19,7 +21,8 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">ビット論理演算の基礎</p>
                 </div>
             </div>
-            <button id="theme-toggle" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+            <button id="theme-toggle"
+                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
                 <!-- ダークモード切り替え -->
             </button>
         </div>
@@ -55,10 +58,10 @@
                             記号: &amp;, ∧
                         </p>
                         <div class="code-block">
-1 AND 1 = 1<br>
-1 AND 0 = 0<br>
-0 AND 1 = 0<br>
-0 AND 0 = 0
+                            1 AND 1 = 1<br>
+                            1 AND 0 = 0<br>
+                            0 AND 1 = 0<br>
+                            0 AND 0 = 0
                         </div>
                     </div>
 
@@ -70,10 +73,10 @@
                             記号: |, ∨
                         </p>
                         <div class="code-block">
-1 OR 1 = 1<br>
-1 OR 0 = 1<br>
-0 OR 1 = 1<br>
-0 OR 0 = 0
+                            1 OR 1 = 1<br>
+                            1 OR 0 = 1<br>
+                            0 OR 1 = 1<br>
+                            0 OR 0 = 0
                         </div>
                     </div>
 
@@ -85,8 +88,8 @@
                             記号: ~, ¬
                         </p>
                         <div class="code-block">
-NOT 1 = 0<br>
-NOT 0 = 1
+                            NOT 1 = 0<br>
+                            NOT 0 = 1
                         </div>
                     </div>
 
@@ -98,10 +101,10 @@ NOT 0 = 1
                             記号: ^, ⊕
                         </p>
                         <div class="code-block">
-1 XOR 1 = 0<br>
-1 XOR 0 = 1<br>
-0 XOR 1 = 1<br>
-0 XOR 0 = 0
+                            1 XOR 1 = 0<br>
+                            1 XOR 0 = 1<br>
+                            0 XOR 1 = 1<br>
+                            0 XOR 0 = 0
                         </div>
                     </div>
 
@@ -113,10 +116,10 @@ NOT 0 = 1
                             記号: NAND, ⊼
                         </p>
                         <div class="code-block">
-1 NAND 1 = 0<br>
-1 NAND 0 = 1<br>
-0 NAND 1 = 1<br>
-0 NAND 0 = 1
+                            1 NAND 1 = 0<br>
+                            1 NAND 0 = 1<br>
+                            0 NAND 1 = 1<br>
+                            0 NAND 0 = 1
                         </div>
                     </div>
 
@@ -128,10 +131,10 @@ NOT 0 = 1
                             記号: NOR, ⊽
                         </p>
                         <div class="code-block">
-1 NOR 1 = 0<br>
-1 NOR 0 = 0<br>
-0 NOR 1 = 0<br>
-0 NOR 0 = 1
+                            1 NOR 1 = 0<br>
+                            1 NOR 0 = 0<br>
+                            0 NOR 1 = 0<br>
+                            0 NOR 0 = 1
                         </div>
                     </div>
                 </div>
@@ -229,12 +232,16 @@ NOT 0 = 1
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ビット列での計算</h3>
                     <div class="grid md:grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数8ビット）</label>
-                            <input type="text" id="value-a" class="input-field font-mono" placeholder="00000000" maxlength="8" value="11001100">
+                            <label
+                                class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数8ビット）</label>
+                            <input type="text" id="value-a" class="input-field font-mono" placeholder="00000000"
+                                maxlength="8" value="11001100">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数8ビット）</label>
-                            <input type="text" id="value-b" class="input-field font-mono" placeholder="00000000" maxlength="8" value="10101010">
+                            <label
+                                class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数8ビット）</label>
+                            <input type="text" id="value-b" class="input-field font-mono" placeholder="00000000"
+                                maxlength="8" value="10101010">
                         </div>
                     </div>
 
@@ -261,7 +268,8 @@ NOT 0 = 1
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">NOT（否定）演算</h3>
                     <div class="mb-6">
                         <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値（2進数8ビット）</label>
-                        <input type="text" id="not-value" class="input-field font-mono" placeholder="00000000" maxlength="8" value="11001100">
+                        <input type="text" id="not-value" class="input-field font-mono" placeholder="00000000"
+                            maxlength="8" value="11001100">
                     </div>
 
                     <button id="not-btn" class="btn-primary mb-6">NOT計算</button>
@@ -328,9 +336,14 @@ NOT 0 = 1
     <!-- フッター -->
     <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
         <div class="container mx-auto px-4 py-8 text-center">
-            <p class="mb-2 text-gray-600 dark:text-gray-400">コンピュータ数値表現学習</p>
+            <p class="mb-2 text-gray-600 dark:text-gray-400">論理演算学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                <a href="https://forms.gle/example" target="_blank" class="text-primary hover:underline">フィードバックフォーム</a>
+                <a href="index.html" class="text-primary hover:underline">ホーム</a> |
+                <a href="base-conversion.html" class="text-primary hover:underline">基数変換</a> |
+                <a href="data-size.html" class="text-primary hover:underline">データ量</a> |
+                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
+                <a href="complement.html" class="text-primary hover:underline">2の補数</a> |
+                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数</a>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 © 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
@@ -341,4 +354,5 @@ NOT 0 = 1
     <script src="assets/js/main.js"></script>
     <script src="assets/js/logical.js"></script>
 </body>
+
 </html>

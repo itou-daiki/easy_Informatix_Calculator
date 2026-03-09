@@ -43,15 +43,19 @@ class ShiftCalculator {
     }
 
     calculate() {
-        const result = this.shiftType === 'left'
+        const rawResult = this.shiftType === 'left'
             ? this.number << this.shiftAmount
             : this.number >> this.shiftAmount;
 
-        this.displayResults(result);
-        this.displayBitVisualization(result);
+        // 8ビット範囲でマスク
+        const result = rawResult & 0xFF;
+        const overflow = this.shiftType === 'left' && rawResult !== result;
+
+        this.displayResults(result, rawResult, overflow);
+        this.displayBitVisualization(result, overflow);
     }
 
-    displayResults(result) {
+    displayResults(result, rawResult, overflow) {
         const operation = this.shiftType === 'left' ? '<<' : '>>';
         const multiplier = Math.pow(2, this.shiftAmount);
         const mathOperation = this.shiftType === 'left'
@@ -76,7 +80,7 @@ class ShiftCalculator {
                     <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">ビット位置</p>
                         <div class="flex justify-between font-mono text-lg">
-                            ${[7,6,5,4,3,2,1,0].map(i => `<span class="text-gray-700 dark:text-gray-300">${i}</span>`).join('')}
+                            ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `<span class="text-gray-700 dark:text-gray-300">${i}</span>`).join('')}
                         </div>
                     </div>
                 </div>
@@ -108,6 +112,16 @@ class ShiftCalculator {
                             ${this.number} ${operation} ${this.shiftAmount} = ${result}
                         </p>
                     </div>
+                    ${overflow ? `
+                    <div class="alert alert-warning mt-4">
+                        <p class="font-semibold mb-2">⚠️ 8ビットオーバーフローが発生しました</p>
+                        <ul class="space-y-1 text-sm ml-4">
+                            <li>• 32ビット整数としての結果: <strong>${rawResult}</strong></li>
+                            <li>• 8ビットに収まる結果: <strong>${result}</strong>（上位ビットが失われました）</li>
+                            <li>• コンピュータのビット幅によって結果が変わることがあります</li>
+                        </ul>
+                    </div>
+                    ` : ''}
                 </div>
             `;
         }
@@ -176,7 +190,7 @@ class ShiftCalculator {
         }
     }
 
-    displayBitVisualization(result) {
+    displayBitVisualization(result, overflow) {
         const step3Content = document.getElementById('step3-content');
         if (!step3Content) return;
 
@@ -192,7 +206,7 @@ class ShiftCalculator {
                         <table class="w-full border-collapse">
                             <thead>
                                 <tr>
-                                    ${[7,6,5,4,3,2,1,0].map(i => `
+                                    ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `
                                         <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono text-sm">
                                             bit${i}
                                         </th>
@@ -236,7 +250,7 @@ class ShiftCalculator {
                         <table class="w-full border-collapse">
                             <thead>
                                 <tr>
-                                    ${[7,6,5,4,3,2,1,0].map(i => `
+                                    ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `
                                         <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono text-sm">
                                             bit${i}
                                         </th>
@@ -246,16 +260,16 @@ class ShiftCalculator {
                             <tbody>
                                 <tr>
                                     ${resultBits.split('').map((bit, i) => {
-                                        const originalBit = originalBits[i];
-                                        const changed = bit !== originalBit;
-                                        return `
+            const originalBit = originalBits[i];
+            const changed = bit !== originalBit;
+            return `
                                             <td class="p-3 text-center border border-gray-300 dark:border-gray-600 ${changed ? 'bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20' : 'bg-white dark:bg-gray-900'}">
                                                 <div class="text-3xl font-bold font-mono ${bit === '1' ? 'text-primary' : 'text-gray-400 dark:text-gray-600'}">
                                                     ${bit}
                                                 </div>
                                             </td>
                                         `;
-                                    }).join('')}
+        }).join('')}
                                 </tr>
                             </tbody>
                         </table>

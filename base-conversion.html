@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
+
 <body class="bg-gray-50 dark:bg-gray-900">
     <!-- ヘッダー -->
     <header class="bg-white dark:bg-gray-800">
@@ -19,7 +21,8 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400">n進数からm進数への変換</p>
                 </div>
             </div>
-            <button id="theme-toggle" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+            <button id="theme-toggle"
+                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
                 <!-- ダークモード切り替え -->
             </button>
         </div>
@@ -54,7 +57,7 @@
                             コンピュータの基本
                         </p>
                         <div class="code-block">
-例: 1010₂ = 10₁₀
+                            例: 1010₂ = 10₁₀
                         </div>
                     </div>
 
@@ -65,7 +68,7 @@
                             2進数3桁を1桁で表現
                         </p>
                         <div class="code-block">
-例: 12₈ = 10₁₀
+                            例: 12₈ = 10₁₀
                         </div>
                     </div>
 
@@ -76,7 +79,7 @@
                             日常で使用する進数
                         </p>
                         <div class="code-block">
-例: 10₁₀
+                            例: 10₁₀
                         </div>
                     </div>
 
@@ -87,7 +90,7 @@
                             2進数4桁を1桁で表現
                         </p>
                         <div class="code-block">
-例: A₁₆ = 10₁₀
+                            例: A₁₆ = 10₁₀
                         </div>
                     </div>
                 </div>
@@ -110,33 +113,56 @@
                             <table class="w-full border-collapse">
                                 <thead>
                                     <tr>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700">桁</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">10²</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">10¹</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">10⁰</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700">
+                                            桁</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            10²</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            10¹</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            10⁰</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">重み</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">100</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">10</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">1</td>
+                                        <td
+                                            class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                                            重み</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            100</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            10</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            1</td>
                                     </tr>
                                     <tr>
-                                        <td class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">値</td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">1</span></td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">2</span></td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">3</span></td>
+                                        <td
+                                            class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                                            値</td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">1</span></td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">2</span></td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">3</span></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="p-4 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                        <div
+                            class="p-4 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
                             <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">計算式：</p>
                             <p class="text-gray-700 dark:text-gray-300 font-mono">1×100 + 2×10 + 3×1</p>
                             <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= 100 + 20 + 3</p>
-                            <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= <strong class="text-primary text-xl">123</strong></p>
+                            <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= <strong
+                                    class="text-primary text-xl">123</strong></p>
                         </div>
                     </div>
 
@@ -147,36 +173,64 @@
                             <table class="w-full border-collapse">
                                 <thead>
                                     <tr>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700">桁</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">2³</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">2²</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">2¹</th>
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">2⁰</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700">
+                                            桁</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            2³</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            2²</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            2¹</th>
+                                        <th
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-700 font-mono">
+                                            2⁰</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">重み</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">8</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">4</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">2</td>
-                                        <td class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">1</td>
+                                        <td
+                                            class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                                            重み</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            8</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            4</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            2</td>
+                                        <td
+                                            class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
+                                            1</td>
                                     </tr>
                                     <tr>
-                                        <td class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">値</td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">1</span></td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">0</span></td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">1</span></td>
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span class="digit-box">1</span></td>
+                                        <td
+                                            class="p-3 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
+                                            値</td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">1</span></td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">0</span></td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">1</span></td>
+                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600"><span
+                                                class="digit-box">1</span></td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="p-4 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
+                        <div
+                            class="p-4 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg">
                             <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">計算式：</p>
                             <p class="text-gray-700 dark:text-gray-300 font-mono">1×8 + 0×4 + 1×2 + 1×1</p>
                             <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= 8 + 0 + 2 + 1</p>
-                            <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= <strong class="text-primary text-xl">11</strong>₁₀</p>
+                            <p class="text-gray-700 dark:text-gray-300 font-mono mt-1">= <strong
+                                    class="text-primary text-xl">11</strong>₁₀</p>
                         </div>
                     </div>
                 </div>
@@ -190,8 +244,8 @@
                         <h4 class="text-lg font-bold mb-2 text-gray-900 dark:text-white">n進数 → 10進数</h4>
                         <p class="text-gray-700 dark:text-gray-300 mb-2">位取り記数法を使って計算します。</p>
                         <div class="code-block">
-例: 1011₂ → 10進数<br>
-1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 8 + 0 + 2 + 1 = 11₁₀
+                            例: 1011₂ → 10進数<br>
+                            1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 8 + 0 + 2 + 1 = 11₁₀
                         </div>
                     </div>
 
@@ -199,12 +253,12 @@
                         <h4 class="text-lg font-bold mb-2 text-gray-900 dark:text-white">10進数 → n進数</h4>
                         <p class="text-gray-700 dark:text-gray-300 mb-2">変換先の基数で割り算を繰り返します。</p>
                         <div class="code-block">
-例: 11₁₀ → 2進数<br>
-11 ÷ 2 = 5 余り 1<br>
- 5 ÷ 2 = 2 余り 1<br>
- 2 ÷ 2 = 1 余り 0<br>
- 1 ÷ 2 = 0 余り 1<br>
-答え: 1011₂ (余りを逆順に読む)
+                            例: 11₁₀ → 2進数<br>
+                            11 ÷ 2 = 5 余り 1<br>
+                            5 ÷ 2 = 2 余り 1<br>
+                            2 ÷ 2 = 1 余り 0<br>
+                            1 ÷ 2 = 0 余り 1<br>
+                            答え: 1011₂ (余りを逆順に読む)
                         </div>
                     </div>
                 </div>
@@ -316,9 +370,11 @@
             <p class="mb-2 text-gray-600 dark:text-gray-400">基数変換学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 <a href="index.html" class="text-primary hover:underline">ホーム</a> |
-                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算学習</a> |
-                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数学習</a> |
-                <a href="https://forms.gle/example" target="_blank" class="text-primary hover:underline">フィードバック</a>
+                <a href="data-size.html" class="text-primary hover:underline">データ量</a> |
+                <a href="logical-operations.html" class="text-primary hover:underline">論理演算</a> |
+                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
+                <a href="complement.html" class="text-primary hover:underline">2の補数</a> |
+                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数</a>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 © 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
@@ -329,4 +385,5 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/base.js"></script>
 </body>
+
 </html>

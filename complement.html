@@ -6,32 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2の補数学習</title>
     <meta name="description" content="2の補数による負数の表現方法を学習。符号付き整数の仕組みを理解できます。">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 
-<body class="bg-gray-50 dark:bg-gray-900">
+<body>
     <!-- ヘッダー -->
-    <header class="bg-white dark:bg-gray-800">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-4">
-                <a href="index.html" class="text-gray-600 dark:text-gray-400 hover:text-primary">← 戻る</a>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">2の補数学習</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">負数の表現方法</p>
-                </div>
-            </div>
-            <button id="theme-toggle"
-                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                <!-- ダークモード切り替え -->
-            </button>
+    <header class="app-bar">
+        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <div class="app-name">
+            <h1>2の補数</h1>
+            <p>負の数を2進数で表し、加算と減算を確かめる</p>
         </div>
+        <a href="index.html" class="back-link">分野一覧</a>
+        <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <!-- メインコンテンツ -->
     <main class="container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
-        <div class="mb-8 border-b border-gray-200 dark:border-gray-700">
+        <div class="lesson-tabs">
             <div class="flex flex-wrap gap-2">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
                 <button data-tab="converter" class="tab-button tab-button-inactive">変換ツール</button>
@@ -46,7 +38,7 @@
                 <h2 class="text-3xl font-bold mb-4 text-gray-900 dark:text-white">2の補数とは？</h2>
                 <p class="mb-6 text-gray-700 dark:text-gray-300">
                     2の補数は、コンピュータで負の整数を表現するための方法です。<br>
-                    最上位ビット（MSB）を符号ビットとして使用し、0なら正、1なら負を表します。
+                    最上位ビット（MSB）を符号ビットとして使用し、0なら0以上、1なら負を表します。
                 </p>
 
                 <div class="alert alert-info mb-8">
@@ -143,31 +135,31 @@
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">10進数 → 2の補数</h3>
                     <div class="grid md:grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">10進数（-128 ～
+                            <label for="decimal-input" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">10進数（-128 ～
                                 127）</label>
-                            <input type="number" id="decimal-input" class="input-field" min="-128" max="127" value="5">
+                            <input type="number" id="decimal-input" data-output="complement-result" data-submit="to-complement-btn" class="input-field" min="-128" max="127" value="5">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">ビット数</label>
-                            <select id="bit-length" class="input-field">
+                            <label for="bit-length" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">ビット数</label>
+                            <select id="bit-length" data-output="complement-result" data-submit="to-complement-btn" class="input-field">
                                 <option value="8" selected>8ビット</option>
                                 <option value="16">16ビット</option>
                             </select>
                         </div>
                     </div>
                     <button id="to-complement-btn" class="btn-primary mb-6">2の補数に変換</button>
-                    <div id="complement-result" class="hidden"></div>
+                    <div id="complement-result" aria-live="polite" class="hidden"></div>
                 </div>
 
                 <div>
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">2の補数 → 10進数</h3>
                     <div class="mb-6">
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">2の補数（2進数）</label>
-                        <input type="text" id="binary-input" class="input-field font-mono" placeholder="00000000"
+                        <label for="binary-input" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">2の補数（2進数、入力した桁数がビット数）</label>
+                        <input type="text" id="binary-input" data-output="decimal-result" data-submit="to-decimal-btn" class="input-field font-mono" placeholder="00000000"
                             maxlength="16" value="11111011">
                     </div>
                     <button id="to-decimal-btn" class="btn-primary mb-6">10進数に変換</button>
-                    <div id="decimal-result" class="hidden"></div>
+                    <div id="decimal-result" aria-live="polite" class="hidden"></div>
                 </div>
             </div>
         </div>
@@ -183,24 +175,24 @@
 
                 <div class="grid md:grid-cols-3 gap-6 mb-6">
                     <div>
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（10進数）</label>
-                        <input type="number" id="calc-a" class="input-field" min="-128" max="127" value="10">
+                        <label for="calc-a" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（10進数）</label>
+                        <input type="number" id="calc-a" data-output="calc-complement-result" data-submit="calc-complement-btn" class="input-field" min="-128" max="127" value="10">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算</label>
-                        <select id="calc-op" class="input-field">
+                        <label for="calc-op" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算</label>
+                        <select id="calc-op" data-output="calc-complement-result" data-submit="calc-complement-btn" class="input-field">
                             <option value="add">加算 (+)</option>
                             <option value="sub">減算 (-)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（10進数）</label>
-                        <input type="number" id="calc-b" class="input-field" min="-128" max="127" value="3">
+                        <label for="calc-b" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（10進数）</label>
+                        <input type="number" id="calc-b" data-output="calc-complement-result" data-submit="calc-complement-btn" class="input-field" min="-128" max="127" value="3">
                     </div>
                 </div>
 
                 <button id="calc-complement-btn" class="btn-primary mb-6">計算実行</button>
-                <div id="calc-complement-result" class="hidden"></div>
+                <div id="calc-complement-result" aria-live="polite" class="hidden"></div>
             </div>
         </div>
 
@@ -215,7 +207,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         10進数の -7 を8ビットの2の補数表現で答えてください。
                     </p>
-                    <input type="text" id="answer-q1" class="input-field mb-3" placeholder="8桁の2進数を入力">
+                    <input type="text" id="answer-q1" aria-label="問題1の解答" class="input-field mb-3" placeholder="8桁の2進数を入力">
                     <button id="check-q1" class="btn-secondary">答え合わせ</button>
                     <div id="result-q1" class="mt-3"></div>
                 </div>
@@ -226,7 +218,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         8ビットの2の補数 11111101 を10進数で答えてください。
                     </p>
-                    <input type="number" id="answer-q2" class="input-field mb-3" placeholder="10進数を入力">
+                    <input type="number" id="answer-q2" aria-label="問題2の解答" class="input-field mb-3" placeholder="10進数を入力">
                     <button id="check-q2" class="btn-secondary">答え合わせ</button>
                     <div id="result-q2" class="mt-3"></div>
                 </div>
@@ -237,7 +229,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         8ビット2の補数表現で、00000101 + 11111100 を計算してください（結果は8ビット）。
                     </p>
-                    <input type="text" id="answer-q3" class="input-field mb-3" placeholder="8桁の2進数を入力">
+                    <input type="text" id="answer-q3" aria-label="問題3の解答" class="input-field mb-3" placeholder="8桁の2進数を入力">
                     <button id="check-q3" class="btn-secondary">答え合わせ</button>
                     <div id="result-q3" class="mt-3"></div>
                 </div>
@@ -248,7 +240,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         10進数で 10 - 15 を計算した結果を、8ビットの2の補数表現で答えてください。
                     </p>
-                    <input type="text" id="answer-q4" class="input-field mb-3" placeholder="8桁の2進数を入力">
+                    <input type="text" id="answer-q4" aria-label="問題4の解答" class="input-field mb-3" placeholder="8桁の2進数を入力">
                     <button id="check-q4" class="btn-secondary">答え合わせ</button>
                     <div id="result-q4" class="mt-3"></div>
                 </div>
@@ -257,7 +249,7 @@
     </main>
 
     <!-- フッター -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <footer>
         <div class="container mx-auto px-4 py-8 text-center">
             <p class="mb-2 text-gray-600 dark:text-gray-400">2の補数学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">

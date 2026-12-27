@@ -5,191 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>easy Informatix Calculator</title>
     <meta name="description" content="情報Ⅰに関する計算の手法と仕組みの理解を支援するWebアプリケーション">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body>
     <!-- ヘッダー -->
-    <header class="bg-white dark:bg-gray-800">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">easy Informatix Calculator（情報Ⅰ 計算手法学習Webアプリケーション）</h1>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Created by Dit-Lab.（Daiki ITO）</p>
-            </div>
-            <button id="theme-toggle" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                <!-- ダークモード切り替え -->
-            </button>
+    <header class="app-bar">
+        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <div class="app-name">
+            <h1>easy Informatix Calculator</h1>
+            <p>情報Ⅰ　数の表現とデータの計算</p>
         </div>
+
+        <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <!-- メインコンテンツ -->
-    <main class="container mx-auto px-4 py-8 max-w-5xl">
-        <!-- 概要 -->
-        <section class="card">
-            <h2 class="text-3xl font-bold mb-4 text-gray-900 dark:text-white">ようこそ</h2>
-            <p class="text-lg mb-4 text-gray-700 dark:text-gray-300">
-                このアプリでは、高校「情報Ⅰ」で学ぶコンピュータの数値表現と計算技能の基礎を学べます。<br>
-                基数変換から始まり、データ量、論理演算、シフト演算、2の補数、浮動小数点数まで、ステップバイステップで理解しましょう。
-            </p>
-            <div class="alert alert-info">
-                <p class="font-semibold mb-2">📚 推奨学習順序</p>
-                <p class="text-sm">番号順に学習すると、段階的に理解を深められます。各トピックは前のトピックの知識を基礎としています。</p>
-            </div>
-        </section>
-
-        <!-- 学習内容 -->
-        <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            <!-- 1. 基数変換 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">1</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">🔢 基数変換</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    n進数からm進数への変換を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ 2/8/10/16進数対応</li>
-                    <li>✓ 位取り記数法の理解</li>
-                    <li>✓ 計算過程の可視化</li>
-                    <li>✓ 練習問題で実践</li>
-                </ul>
-                <a href="base-conversion.html" class="btn-primary block text-center">基数変換を学ぶ</a>
-            </div>
-
-            <!-- 2. データ量 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">2</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">💾 データ量</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    データ量の単位と計算方法を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ bit/Byte/KB/MB/GB/TB</li>
-                    <li>✓ 画像データ量計算</li>
-                    <li>✓ 音声データ量計算</li>
-                    <li>✓ 動画データ量計算</li>
-                </ul>
-                <a href="data-size.html" class="btn-primary block text-center">データ量を学ぶ</a>
-            </div>
-
-            <!-- 3. 論理演算 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">3</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">⚡ 論理演算</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    AND、OR、NOT、XORなどの論理演算を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ 6種類の論理演算</li>
-                    <li>✓ 真理値表の理解</li>
-                    <li>✓ ビット演算の可視化</li>
-                    <li>✓ 練習問題で実践</li>
-                </ul>
-                <a href="logical-operations.html" class="btn-primary block text-center">論理演算を学ぶ</a>
-            </div>
-
-            <!-- 4. シフト演算 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">4</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">📊 シフト演算</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    ビットを左右に移動させる高速演算を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ 左シフトと右シフト</li>
-                    <li>✓ 2進数での計算理解</li>
-                    <li>✓ ビット移動の視覚化</li>
-                    <li>✓ 練習問題で実践</li>
-                </ul>
-                <a href="shift-operation.html" class="btn-primary block text-center">シフト演算を学ぶ</a>
-            </div>
-
-            <!-- 5. 2の補数 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">5</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">➖ 2の補数</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    負数の表現方法と加減算を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ 負数の表現方法</li>
-                    <li>✓ 2の補数の計算</li>
-                    <li>✓ 加減算の仕組み</li>
-                    <li>✓ 練習問題で実践</li>
-                </ul>
-                <a href="complement.html" class="btn-primary block text-center">2の補数を学ぶ</a>
-            </div>
-
-            <!-- 6. 浮動小数点数 -->
-            <div class="card">
-                <div class="flex items-center mb-3">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white font-bold text-sm mr-3">6</span>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">🌊 浮動小数点数</h3>
-                </div>
-                <p class="mb-4 text-gray-700 dark:text-gray-300">
-                    IEEE 754標準の浮動小数点数表現を学びます。
-                </p>
-                <ul class="mb-6 space-y-2 text-gray-700 dark:text-gray-300">
-                    <li>✓ 16bit/32bit/64bit対応</li>
-                    <li>✓ 符号・指数・仮数の理解</li>
-                    <li>✓ 変換プロセスの詳細説明</li>
-                    <li>✓ 正負の実数対応</li>
-                </ul>
-                <a href="floating-point.html" class="btn-primary block text-center">浮動小数点数を学ぶ</a>
-            </div>
-        </section>
-
-        <!-- 学習の流れ -->
-        <section class="card">
-            <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">学習の流れ</h3>
-            <div class="space-y-4">
-                <div class="flex items-start">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold mr-3">1</div>
-                    <div>
-                        <h4 class="font-bold text-gray-900 dark:text-white">基礎概念の理解</h4>
-                        <p class="text-gray-700 dark:text-gray-300">各ページの「説明」タブで基本的な概念を学習</p>
-                    </div>
-                </div>
-                <div class="flex items-start">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold mr-3">2</div>
-                    <div>
-                        <h4 class="font-bold text-gray-900 dark:text-white">実際に体験</h4>
-                        <p class="text-gray-700 dark:text-gray-300">計算ツールで数値を入力し、変換プロセスを確認</p>
-                    </div>
-                </div>
-                <div class="flex items-start">
-                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold mr-3">3</div>
-                    <div>
-                        <h4 class="font-bold text-gray-900 dark:text-white">練習問題で定着</h4>
-                        <p class="text-gray-700 dark:text-gray-300">練習問題を解いて理解を深める</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 推奨環境 -->
-        <section class="card">
-            <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">対象者</h3>
-            <ul class="space-y-2 text-gray-700 dark:text-gray-300">
-                <li>• 高校生（情報科目の発展学習）</li>
-                <li>• 大学生（コンピュータサイエンス基礎）</li>
-                <li>• プログラマー（低レベル処理の理解）</li>
-                <li>• コンピュータの仕組みに興味がある方</li>
-            </ul>
-        </section>
+    <main>
+        <h2 class="topic-title">学ぶ分野を選ぶ</h2>
+        <nav class="topics" aria-label="情報Ⅰの計算分野">
+            <a class="topic" href="base-conversion.html">
+                <span class="topic-no">1</span>
+                <span><strong>基数変換</strong><small>2・8・10・16進数の相互変換</small></span>
+                <code>10₁₀ = 1010₂</code>
+            </a>
+            <a class="topic" href="data-size.html">
+                <span class="topic-no">2</span>
+                <span><strong>データ量</strong><small>単位の換算と画像・音声・動画の容量</small></span>
+                <code>8 bit = 1 B</code>
+            </a>
+            <a class="topic" href="logical-operations.html">
+                <span class="topic-no">3</span>
+                <span><strong>論理演算</strong><small>真理値表と6種類のビット演算</small></span>
+                <code>1 XOR 1 = 0</code>
+            </a>
+            <a class="topic" href="shift-operation.html">
+                <span class="topic-no">4</span>
+                <span><strong>シフト演算</strong><small>8ビットの整数の左シフト・右シフト</small></span>
+                <code>10 &lt;&lt; 1 = 20</code>
+            </a>
+            <a class="topic" href="complement.html">
+                <span class="topic-no">5</span>
+                <span><strong>2の補数</strong><small>負の数の表し方と加算・減算</small></span>
+                <code>−1 → 11111111</code>
+            </a>
+            <a class="topic" href="floating-point.html">
+                <span class="topic-no">6</span>
+                <span><strong>浮動小数点数</strong><small>符号部・指数部・仮数部と丸め誤差</small></span>
+                <code>0.5 = 2⁻¹</code>
+            </a>
+        </nav>
     </main>
 
-    <!-- フッター -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <footer>
         <div class="container mx-auto px-4 py-8 text-center">
             <p class="mb-2 text-gray-600 dark:text-gray-400">easy Informatix Calculator</p>
             <p class="text-sm text-gray-600 dark:text-gray-400">

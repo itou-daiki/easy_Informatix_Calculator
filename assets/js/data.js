@@ -24,6 +24,23 @@ class DataSizeCalculator {
     }
 
     init() {
+        const exercises = [
+            [8, '1 Byte は 8 bit です。'],
+            [6, '4 × 2 × 6 = 48 bit、48 ÷ 8 = 6 Byte です。'],
+            [32000, '8,000 × 16 × 1 × 2 ÷ 8 = 32,000 Byte です。']
+        ];
+        exercises.forEach(([answer, solution], i) => {
+            document.getElementById('check-q' + (i + 1)).addEventListener('click', () => {
+                const value = readInteger('answer-q' + (i + 1));
+                const correct = value === answer;
+                const feedback = document.createElement('p');
+                feedback.className = correct ? 'alert alert-success' : 'alert alert-warning';
+                feedback.textContent = Number.isNaN(value) ? '整数を入力してください。'
+                    : (correct ? '正解です。' : 'もう一度確かめてください。') + solution;
+                document.getElementById('result-q' + (i + 1)).replaceChildren(feedback);
+            });
+        });
+
         // 単位変換
         const convertBtn = document.getElementById('convert-unit-btn');
         if (convertBtn) {
@@ -50,35 +67,39 @@ class DataSizeCalculator {
     }
 
     // ビットからバイト、KB、MB、GBに変換
+    amount(value) {
+        return value.toLocaleString('ja-JP', { maximumSignificantDigits: 17 });
+    }
+
     formatSize(bits) {
         const units = ['bit', 'Byte', 'KB', 'MB', 'GB', 'TB'];
         const bytes = bits / 8;
 
         if (bits < 8) {
-            return `${bits.toFixed(2)} bit`;
+            return `${this.amount(bits)} bit`;
         }
 
         if (bytes < 1024) {
-            return `${bytes.toFixed(2)} Byte`;
+            return `${this.amount(bytes)} Byte`;
         }
 
         const kb = bytes / 1024;
         if (kb < 1024) {
-            return `${kb.toFixed(2)} KB`;
+            return `${this.amount(kb)} KB`;
         }
 
         const mb = kb / 1024;
         if (mb < 1024) {
-            return `${mb.toFixed(2)} MB`;
+            return `${this.amount(mb)} MB`;
         }
 
         const gb = mb / 1024;
         if (gb < 1024) {
-            return `${gb.toFixed(2)} GB`;
+            return `${this.amount(gb)} GB`;
         }
 
         const tb = gb / 1024;
-        return `${tb.toFixed(2)} TB`;
+        return `${this.amount(tb)} TB`;
     }
 
     // 全単位で表示
@@ -92,22 +113,22 @@ class DataSizeCalculator {
         return `
             <div class="space-y-2">
                 <div class="calculation-step">
-                    <strong>${bits.toLocaleString()}</strong> bit
+                    <strong>${this.amount(bits)}</strong> bit
                 </div>
                 <div class="calculation-step">
-                    <strong>${bytes.toLocaleString()}</strong> Byte
+                    <strong>${this.amount(bytes)}</strong> Byte
                 </div>
                 <div class="calculation-step">
-                    <strong>${kb.toFixed(2)}</strong> KB
+                    <strong>${this.amount(kb)}</strong> KB
                 </div>
                 <div class="calculation-step">
-                    <strong>${mb.toFixed(2)}</strong> MB
+                    <strong>${this.amount(mb)}</strong> MB
                 </div>
                 <div class="calculation-step">
-                    <strong>${gb.toFixed(4)}</strong> GB
+                    <strong>${this.amount(gb)}</strong> GB
                 </div>
                 <div class="calculation-step">
-                    <strong>${tb.toFixed(6)}</strong> TB
+                    <strong>${this.amount(tb)}</strong> TB
                 </div>
             </div>
         `;
@@ -120,7 +141,7 @@ class DataSizeCalculator {
         const toUnit = document.getElementById('to-unit').value;
 
         if (isNaN(value) || value < 0) {
-            alert('正しい値を入力してください');
+            showInputError('unit-result', '正しい値を入力してください');
             return;
         }
 
@@ -129,6 +150,10 @@ class DataSizeCalculator {
 
         // 目的の単位に変換
         const result = bits / this.units[toUnit];
+        if (!Number.isFinite(bits) || (value > 0 && result === 0)) {
+            showInputError('unit-result', '扱える数の範囲を超えています。単位か値を変えてください。');
+            return;
+        }
 
         // 結果表示
         document.getElementById('unit-result').classList.remove('hidden');
@@ -136,7 +161,7 @@ class DataSizeCalculator {
         const html = `
             <div class="text-center">
                 <div class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-                    ${value} ${this.unitNames[fromUnit]} = ${result.toLocaleString()} ${this.unitNames[toUnit]}
+                    ${value} ${this.unitNames[fromUnit]} = ${this.amount(result)} ${this.unitNames[toUnit]}
                 </div>
             </div>
         `;
@@ -147,11 +172,11 @@ class DataSizeCalculator {
             <div class="space-y-3">
                 <div class="calculation-step">
                     <strong>ステップ1:</strong> ${value} ${this.unitNames[fromUnit]} をビットに変換<br>
-                    ${value} × ${this.units[fromUnit].toLocaleString()} = ${bits.toLocaleString()} bit
+                    ${value} × ${this.units[fromUnit].toLocaleString()} = ${this.amount(bits)} bit
                 </div>
                 <div class="calculation-step">
                     <strong>ステップ2:</strong> ビットから${this.unitNames[toUnit]}に変換<br>
-                    ${bits.toLocaleString()} ÷ ${this.units[toUnit].toLocaleString()} = ${result.toLocaleString()} ${this.unitNames[toUnit]}
+                    ${this.amount(bits)} ÷ ${this.units[toUnit].toLocaleString()} = ${this.amount(result)} ${this.unitNames[toUnit]}
                 </div>
             </div>
         `;
@@ -160,17 +185,21 @@ class DataSizeCalculator {
 
     // 画像のデータ量計算
     calculateImage() {
-        const width = parseInt(document.getElementById('image-width').value);
-        const height = parseInt(document.getElementById('image-height').value);
+        const width = readInteger('image-width');
+        const height = readInteger('image-height');
         const depth = parseInt(document.getElementById('image-depth').value);
 
         if (!width || !height || width <= 0 || height <= 0) {
-            alert('正しい値を入力してください');
+            showInputError('image-result', '正しい値を入力してください');
             return;
         }
 
         // ビット数で計算
         const totalBits = width * height * depth;
+        if (!Number.isSafeInteger(totalBits)) {
+            showInputError('image-result', 'データ量が大きすぎます。入力値を小さくしてください。');
+            return;
+        }
         const totalBytes = totalBits / 8;
 
         // 結果表示
@@ -210,15 +239,19 @@ class DataSizeCalculator {
         const rate = parseInt(document.getElementById('audio-rate').value);
         const depth = parseInt(document.getElementById('audio-depth').value);
         const channels = parseInt(document.getElementById('audio-channels').value);
-        const duration = parseInt(document.getElementById('audio-duration').value);
+        const duration = readInteger('audio-duration');
 
         if (!duration || duration <= 0) {
-            alert('正しい時間を入力してください');
+            showInputError('audio-result', '秒数は1以上の整数を入力してください');
             return;
         }
 
         // ビット数で計算
         const totalBits = rate * depth * channels * duration;
+        if (!Number.isSafeInteger(totalBits)) {
+            showInputError('audio-result', 'データ量が大きすぎます。入力値を小さくしてください。');
+            return;
+        }
         const totalBytes = totalBits / 8;
 
         // 結果表示
@@ -262,11 +295,11 @@ class DataSizeCalculator {
         const height = parseInt(resolution[1]);
         const depth = parseInt(document.getElementById('video-depth').value);
         const fps = parseInt(document.getElementById('video-fps').value);
-        const duration = parseInt(document.getElementById('video-duration').value);
+        const duration = readInteger('video-duration');
         const includeAudio = document.getElementById('video-audio').checked;
 
         if (!duration || duration <= 0) {
-            alert('正しい時間を入力してください');
+            showInputError('video-result', '秒数は1以上の整数を入力してください');
             return;
         }
 
@@ -281,6 +314,10 @@ class DataSizeCalculator {
 
         // 合計
         const totalBits = videoBits + audioBits;
+        if (!Number.isSafeInteger(totalBits)) {
+            showInputError('video-result', 'データ量が大きすぎます。入力値を小さくしてください。');
+            return;
+        }
 
         // 結果表示
         document.getElementById('video-result').classList.remove('hidden');

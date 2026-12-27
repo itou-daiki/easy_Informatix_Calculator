@@ -6,35 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>浮動小数点数学習</title>
     <meta name="description" content="IEEE 754標準の浮動小数点数を学習。16bit/32bit/64bitの変換をステップバイステップで理解できます。">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 
-<body class="bg-gray-50 dark:bg-gray-900">
+<body>
     <!-- ヘッダー -->
-    <header class="bg-white dark:bg-gray-800">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-4">
-                <a href="index.html" class="text-gray-600 dark:text-gray-400 hover:text-primary">← 戻る</a>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">浮動小数点数学習</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">IEEE 754標準</p>
-                </div>
-            </div>
-            <button id="theme-toggle"
-                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                <!-- ダークモード切り替え -->
-            </button>
+    <header class="app-bar">
+        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <div class="app-name">
+            <h1>浮動小数点数</h1>
+            <p>実数を符号部・指数部・仮数部に分けて表す</p>
         </div>
+        <a href="index.html" class="back-link">分野一覧</a>
+        <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <!-- メインコンテンツ -->
     <main class="container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
-        <div class="mb-8 border-b border-gray-200 dark:border-gray-700">
+        <div class="lesson-tabs">
             <div class="flex space-x-4">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
-                <button data-tab="converter" class="tab-button tab-button-inactive">浮動小数点数への変換</button>
+                <button data-tab="converter" class="tab-button tab-button-inactive">変換ツール</button>
                 <button data-tab="quiz" class="tab-button tab-button-inactive">練習問題</button>
             </div>
         </div>
@@ -148,7 +140,7 @@
                 <div class="step-card">
                     <h3 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">計算式</h3>
                     <div class="code-block">
-                        値 = (-1)^符号 × (1 + 仮数部/2^仮数部ビット数) × 2^(指数部-バイアス)
+                        正規化数の値 = (-1)^符号 × (1 + 仮数部/2^仮数部ビット数) × 2^(指数部-バイアス)
                     </div>
                 </div>
             </div>
@@ -169,13 +161,13 @@
         <!-- 変換タブ -->
         <div data-tab-content="converter" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">実数から浮動小数点数への変換</h2>
+                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">実数から変換ツール</h2>
 
                 <!-- 設定 -->
                 <div class="grid md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">ビット形式</label>
-                        <select id="bit-format" class="input-field">
+                        <label for="bit-format" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">ビット形式</label>
+                        <select id="bit-format" data-output="conversion-results" data-submit="convert-btn" class="input-field">
                             <option value="16">16bit (半精度) - GPU・機械学習</option>
                             <option value="32" selected>32bit (単精度) - 一般的</option>
                             <option value="64">64bit (倍精度) - 高精度</option>
@@ -185,11 +177,11 @@
                         <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">入力形式</label>
                         <div class="flex space-x-4">
                             <label class="inline-flex items-center">
-                                <input type="radio" name="input-type" value="decimal" checked class="mr-2">
+                                <input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="decimal" checked class="mr-2">
                                 <span class="text-gray-700 dark:text-gray-300">10進数</span>
                             </label>
                             <label class="inline-flex items-center">
-                                <input type="radio" name="input-type" value="binary" class="mr-2">
+                                <input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="binary" class="mr-2">
                                 <span class="text-gray-700 dark:text-gray-300">2進数</span>
                             </label>
                         </div>
@@ -198,19 +190,19 @@
 
                 <!-- 入力 -->
                 <div class="mb-6">
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">数値を入力</label>
+                    <label for="fp-input" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">数値を入力</label>
                     <div class="flex gap-3">
-                        <input type="text" id="fp-input" class="input-field flex-1"
+                        <input type="text" id="fp-input" data-output="conversion-results" data-submit="convert-btn" class="input-field flex-1"
                             placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
                         <button id="convert-btn" class="btn-primary px-8">変換実行</button>
                     </div>
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        💡 正の数・負の数どちらも入力できます
+                        正の数・負の数どちらも入力できます
                     </p>
                 </div>
 
                 <!-- 結果表示エリア -->
-                <div id="conversion-results" class="hidden">
+                <div id="conversion-results" aria-live="polite" class="hidden">
                     <!-- 2進数情報 -->
                     <div id="binary-info" class="hidden"></div>
 
@@ -219,13 +211,13 @@
 
                     <!-- 最終結果 -->
                     <div class="mb-6">
-                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🎯 最終結果</h3>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">最終結果</h3>
                         <div id="final-result"></div>
                     </div>
 
                     <!-- 検証 -->
                     <div>
-                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">✅ 検証</h3>
+                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">検証</h3>
                         <div id="verification"></div>
                     </div>
                 </div>
@@ -248,8 +240,8 @@
                             ヒント: 2.0 = 1.0 × 2¹
                         </p>
                         <div class="grid md:grid-cols-2 gap-4">
-                            <input type="number" id="fp-answer-q1" class="input-field" placeholder="答えを入力">
-                            <button id="fp-check-q1" class="btn-primary">正解確認</button>
+                            <input type="number" id="fp-answer-q1" aria-label="問題1の解答" class="input-field" placeholder="答えを入力">
+                            <button id="fp-check-q1" class="btn-primary">答え合わせ</button>
                         </div>
                         <div id="fp-result-q1" class="mt-3"></div>
                     </div>
@@ -264,8 +256,8 @@
                             ヒント: 0.5 = 1.0 × 2⁻¹
                         </p>
                         <div class="grid md:grid-cols-2 gap-4">
-                            <input type="number" id="fp-answer-q2" class="input-field" placeholder="答えを入力">
-                            <button id="fp-check-q2" class="btn-primary">正解確認</button>
+                            <input type="number" id="fp-answer-q2" aria-label="問題2の解答" class="input-field" placeholder="答えを入力">
+                            <button id="fp-check-q2" class="btn-primary">答え合わせ</button>
                         </div>
                         <div id="fp-result-q2" class="mt-3"></div>
                     </div>
@@ -280,13 +272,13 @@
                             ヒント: 仮数部がすべて0でない場合はNaN（非数）になります
                         </p>
                         <div class="grid md:grid-cols-2 gap-4">
-                            <select id="fp-answer-q3" class="input-field">
+                            <select id="fp-answer-q3" aria-label="問題3の解答" class="input-field">
                                 <option value="">選択してください</option>
                                 <option value="all0">すべて0</option>
                                 <option value="all1">すべて1</option>
                                 <option value="any">任意の値</option>
                             </select>
-                            <button id="fp-check-q3" class="btn-primary">正解確認</button>
+                            <button id="fp-check-q3" class="btn-primary">答え合わせ</button>
                         </div>
                         <div id="fp-result-q3" class="mt-3"></div>
                     </div>
@@ -296,7 +288,7 @@
     </main>
 
     <!-- フッター -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <footer>
         <div class="container mx-auto px-4 py-8 text-center">
             <p class="mb-2 text-gray-600 dark:text-gray-400">浮動小数点数学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">

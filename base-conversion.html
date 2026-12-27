@@ -6,32 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>基数変換学習</title>
     <meta name="description" content="n進数からm進数への変換を学習。位取り記数法を用いた計算過程を可視化します。">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 
-<body class="bg-gray-50 dark:bg-gray-900">
+<body>
     <!-- ヘッダー -->
-    <header class="bg-white dark:bg-gray-800">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-4">
-                <a href="index.html" class="text-gray-600 dark:text-gray-400 hover:text-primary">← 戻る</a>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">基数変換学習</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">n進数からm進数への変換</p>
-                </div>
-            </div>
-            <button id="theme-toggle"
-                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                <!-- ダークモード切り替え -->
-            </button>
+    <header class="app-bar">
+        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <div class="app-name">
+            <h1>基数変換</h1>
+            <p>2進数・8進数・10進数・16進数を相互に変換する</p>
         </div>
+        <a href="index.html" class="back-link">分野一覧</a>
+        <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <!-- メインコンテンツ -->
     <main class="container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
-        <div class="mb-8 border-b border-gray-200 dark:border-gray-700">
+        <div class="lesson-tabs">
             <div class="flex space-x-4">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
                 <button data-tab="converter" class="tab-button tab-button-inactive">基数変換体験</button>
@@ -96,7 +88,7 @@
                 </div>
 
                 <div class="alert alert-info mb-8">
-                    <strong>💡 位取り記数法とは？</strong>
+                    <strong>位取り記数法とは？</strong>
                     <p class="mt-2 text-gray-700 dark:text-gray-300">
                         各桁の位置によって値が決まる表記法です。右端から左に向かって、基数の累乗が重みになります。
                     </p>
@@ -104,7 +96,7 @@
 
                 <!-- 位取り記数法の例 -->
                 <div class="card bg-gray-50 dark:bg-gray-800">
-                    <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">📊 位取り記数法の例</h3>
+                    <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">位取り記数法の例</h3>
 
                     <!-- 10進数の例 -->
                     <div class="mb-6">
@@ -273,12 +265,12 @@
                 <!-- 入力セクション -->
                 <div class="grid md:grid-cols-3 gap-6 mb-8">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値</label>
-                        <input type="text" id="input-value" class="input-field" placeholder="例: 123" value="123">
+                        <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値</label>
+                        <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 123" value="123">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元の基数</label>
-                        <select id="from-base" class="input-field">
+                        <label for="from-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元の基数</label>
+                        <select id="from-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
                             <option value="2">2進数</option>
                             <option value="8">8進数</option>
                             <option value="10" selected>10進数</option>
@@ -286,8 +278,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換先の基数</label>
-                        <select id="to-base" class="input-field">
+                        <label for="to-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換先の基数</label>
+                        <select id="to-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
                             <option value="2" selected>2進数</option>
                             <option value="8">8進数</option>
                             <option value="10">10進数</option>
@@ -299,7 +291,7 @@
                 <button id="convert-base-btn" class="btn-primary mb-8">変換実行</button>
 
                 <!-- 結果表示 -->
-                <div id="conversion-result" class="hidden">
+                <div id="conversion-result" aria-live="polite" class="hidden">
                     <!-- 入力値の確認 -->
                     <div class="step-card mb-6">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">入力値</h3>
@@ -320,7 +312,7 @@
 
                     <!-- 最終結果 -->
                     <div class="step-card border-primary">
-                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">🎯 最終結果</h3>
+                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">最終結果</h3>
                         <div id="final-base-result"></div>
                     </div>
                 </div>
@@ -337,8 +329,8 @@
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題1: 2進数→10進数</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300"><strong>1101₂ を10進数に変換すると？</strong></p>
-                        <input type="number" id="answer-q1" class="input-field mb-2" placeholder="答えを入力">
-                        <button id="check-q1" class="btn-primary">正解確認</button>
+                        <input type="number" id="answer-q1" aria-label="問題1の解答" class="input-field mb-2" placeholder="答えを入力">
+                        <button id="check-q1" class="btn-primary">答え合わせ</button>
                         <div id="result-q1" class="mt-3"></div>
                     </div>
 
@@ -346,8 +338,8 @@
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題2: 10進数→2進数</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300"><strong>15₁₀ を2進数に変換すると？</strong></p>
-                        <input type="text" id="answer-q2" class="input-field mb-2" placeholder="答えを入力（例: 1111）">
-                        <button id="check-q2" class="btn-primary">正解確認</button>
+                        <input type="text" id="answer-q2" aria-label="問題2の解答" class="input-field mb-2" placeholder="答えを入力（例: 1111）">
+                        <button id="check-q2" class="btn-primary">答え合わせ</button>
                         <div id="result-q2" class="mt-3"></div>
                     </div>
 
@@ -355,8 +347,8 @@
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題3: 16進数→10進数</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300"><strong>1A₁₆ を10進数に変換すると？</strong></p>
-                        <input type="number" id="answer-q3" class="input-field mb-2" placeholder="答えを入力">
-                        <button id="check-q3" class="btn-primary">正解確認</button>
+                        <input type="number" id="answer-q3" aria-label="問題3の解答" class="input-field mb-2" placeholder="答えを入力">
+                        <button id="check-q3" class="btn-primary">答え合わせ</button>
                         <div id="result-q3" class="mt-3"></div>
                     </div>
                 </div>
@@ -365,7 +357,7 @@
     </main>
 
     <!-- フッター -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <footer>
         <div class="container mx-auto px-4 py-8 text-center">
             <p class="mb-2 text-gray-600 dark:text-gray-400">基数変換学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">

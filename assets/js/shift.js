@@ -18,28 +18,23 @@ class ShiftCalculator {
         const shiftAmount = document.getElementById('shift-amount');
         const shiftType = document.getElementById('shift-type');
 
-        if (numberInput) {
-            numberInput.addEventListener('input', (e) => {
-                this.number = Math.min(255, Math.max(0, parseInt(e.target.value) || 0));
-                numberInput.value = this.number;
-                this.calculate();
-            });
-        }
-
-        if (shiftAmount) {
-            shiftAmount.addEventListener('input', (e) => {
-                this.shiftAmount = Math.min(7, Math.max(1, parseInt(e.target.value) || 1));
-                shiftAmount.value = this.shiftAmount;
-                this.calculate();
-            });
-        }
-
-        if (shiftType) {
-            shiftType.addEventListener('change', (e) => {
-                this.shiftType = e.target.value;
-                this.calculate();
-            });
-        }
+        const update = () => {
+            const n = readInteger('shift-number');
+            const k = readInteger('shift-amount');
+            clearResult('shift-results');
+            if (!(n >= 0 && n <= 255 && k >= 1 && k <= 7)) {
+                showInputError('shift-results', '数値は0〜255、シフト量は1〜7の整数で入力してください。');
+                return;
+            }
+            this.number = n;
+            this.shiftAmount = k;
+            this.shiftType = shiftType.value;
+            this.calculate();
+            document.getElementById('shift-results').classList.remove('hidden');
+        };
+        numberInput.addEventListener('input', update);
+        shiftAmount.addEventListener('input', update);
+        shiftType.addEventListener('change', update);
     }
 
     calculate() {
@@ -61,6 +56,7 @@ class ShiftCalculator {
         const mathOperation = this.shiftType === 'left'
             ? `${this.number} × ${multiplier}`
             : `${this.number} ÷ ${multiplier}`;
+        const mathResult = this.shiftType === 'left' ? rawResult : `${result} 余り ${this.number % multiplier}`;
 
         // ステップ1: 元の数値
         const step1Content = document.getElementById('step1-content');
@@ -104,7 +100,7 @@ class ShiftCalculator {
                         <ul class="space-y-1 text-sm ml-4">
                             <li>• ${fillSide}の空いた部分は <span class="text-green-600 dark:text-green-400 font-bold">0</span> で埋めます</li>
                             <li>• ${lossSide}からはみ出したビットは <span class="text-red-600 dark:text-red-400 font-bold">消失</span> します</li>
-                            <li>• 数学的効果: <strong>${mathOperation} = ${result}</strong></li>
+                            <li>• 数学的効果: <strong>${mathOperation} = ${mathResult}</strong></li>
                         </ul>
                     </div>
                     <div class="p-4 bg-gray-100 dark:bg-gray-800 border-2 border-primary rounded-lg">
@@ -114,7 +110,7 @@ class ShiftCalculator {
                     </div>
                     ${overflow ? `
                     <div class="alert alert-warning mt-4">
-                        <p class="font-semibold mb-2">⚠️ 8ビットオーバーフローが発生しました</p>
+                        <p class="font-semibold mb-2">8ビットオーバーフローが発生しました</p>
                         <ul class="space-y-1 text-sm ml-4">
                             <li>• 32ビット整数としての結果: <strong>${rawResult}</strong></li>
                             <li>• 8ビットに収まる結果: <strong>${result}</strong>（上位ビットが失われました）</li>
@@ -167,7 +163,7 @@ class ShiftCalculator {
             if (this.shiftType === 'left') {
                 floatingAppContent.innerHTML = `
                     <div class="alert alert-info">
-                        <p class="font-semibold mb-2">💡 浮動小数点数の正規化での応用:</p>
+                        <p class="font-semibold mb-2">浮動小数点数の正規化での応用:</p>
                         <ul class="space-y-2 text-sm ml-4">
                             <li>• 0.0001101₂ のような小数を正規化する際に左シフトを使用</li>
                             <li>• 小数点を右に移動させることで 1.101 × 2⁻⁴ の形にする</li>
@@ -178,7 +174,7 @@ class ShiftCalculator {
             } else {
                 floatingAppContent.innerHTML = `
                     <div class="alert alert-info">
-                        <p class="font-semibold mb-2">💡 浮動小数点数での右シフト応用:</p>
+                        <p class="font-semibold mb-2">浮動小数点数での右シフト応用:</p>
                         <ul class="space-y-2 text-sm ml-4">
                             <li>• 非正規化数の処理で使用される場合がある</li>
                             <li>• オーバーフロー時の調整に利用</li>
@@ -234,7 +230,7 @@ class ShiftCalculator {
                 <!-- シフト方向 -->
                 <div class="flex justify-center items-center">
                     <div class="text-5xl animate-pulse">
-                        ${this.shiftType === 'left' ? '⬅️' : '➡️'}
+                        ${this.shiftType === 'left' ? '←' : '→'}
                     </div>
                     <div class="ml-4 text-xl font-bold text-gray-700 dark:text-gray-300">
                         ${this.shiftType === 'left' ? '左シフト' : '右シフト'}
@@ -349,12 +345,12 @@ class ShiftQuizManager {
         if (!answerInput || !resultDiv) return;
 
         const userAnswer = answerInput.value.trim();
-        const isCorrect = userAnswer == quiz.answer;
+        const isCorrect = typeof quiz.answer === 'number' ? readInteger(answerInput.id) === quiz.answer : userAnswer === quiz.answer;
 
         if (isCorrect) {
             resultDiv.innerHTML = `
                 <div class="alert alert-success mt-3 animate-fadeIn">
-                    <p class="font-semibold">✓ 正解！</p>
+                    <p class="font-semibold">正解！</p>
                     <p class="text-sm mt-1">${quiz.explanation}</p>
                 </div>
             `;
@@ -378,7 +374,7 @@ class ShiftQuizManager {
 
         resultDiv.innerHTML = `
             <div class="alert alert-info mt-3 animate-fadeIn">
-                <p class="font-semibold">💡 ヒント</p>
+                <p class="font-semibold">ヒント</p>
                 <p class="text-sm mt-1">${quiz.hint}</p>
             </div>
         `;

@@ -40,7 +40,7 @@ python3 -m http.server 8000
 ## 🛠 技術スタック
 
 - HTML5 / Vanilla JavaScript
-- Tailwind CSS + カスタムCSS
+- ローカルCSS（CDN不要）
 - ビルド不要の静的サイト
 
 ## 📁 プロジェクト構成
@@ -62,3 +62,8 @@ python3 -m http.server 8000
 ## 📄 ライセンス
 
 © 2022-2025 Dit-Lab.(Daiki Ito). All Rights Reserved.
+
+## 動作確認
+
+Node.js と Playwright の Chromium を使います。`python3 -m http.server 19021 --bind 127.0.0.1` で公開し、別の端末で `node --test tests/classroom.cjs` を実行します。
+6分野の計算・入力エラー・練習問題・表示の切り替えをブラウザで確認します。浮動小数点数は入力を分数として保持し、指定の精度で最近接偶数丸めを行います。基数変換の範囲は64桁以内で10進数の0〜9,007,199,254,740,991です。

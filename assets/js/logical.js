@@ -79,12 +79,12 @@ class LogicalOperations {
         const operation = document.getElementById('operation').value;
 
         if (!valueA || !valueB) {
-            alert('値を入力してください');
+            showInputError('calc-result', '値を入力してください');
             return;
         }
 
         if (!this.isValidBinary(valueA) || !this.isValidBinary(valueB)) {
-            alert('0と1のみで入力してください');
+            showInputError('calc-result', '0と1のみで入力してください');
             return;
         }
 
@@ -97,12 +97,12 @@ class LogicalOperations {
         const value = document.getElementById('not-value').value.trim();
 
         if (!value) {
-            alert('値を入力してください');
+            showInputError('not-result', '値を入力してください');
             return;
         }
 
         if (!this.isValidBinary(value)) {
-            alert('0と1のみで入力してください');
+            showInputError('not-result', '0と1のみで入力してください');
             return;
         }
 
@@ -140,7 +140,7 @@ class LogicalOperations {
                             <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">ビット位置</th>
                             ${Array.from({length: len}, (_, i) => `
                                 <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
-                                    ${i}
+                                    ${len - 1 - i}
                                 </th>
                             `).join('')}
                         </tr>
@@ -222,6 +222,7 @@ class LogicalOperations {
 
     // NOT結果表示
     displayNotResult(value, result) {
+        const len = value.length;
         document.getElementById('not-result').classList.remove('hidden');
 
         // ビット毎の計算過程を表形式で表示
@@ -233,7 +234,7 @@ class LogicalOperations {
                             <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">ビット位置</th>
                             ${Array.from({length: value.length}, (_, i) => `
                                 <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
-                                    ${i}
+                                    ${len - 1 - i}
                                 </th>
                             `).join('')}
                         </tr>
@@ -352,7 +353,7 @@ class LogicalOperations {
 
         const html = `
             <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
-                <p class="font-bold mb-2">${isCorrect ? '✅ 正解です！' : '❌ 不正解です'}</p>
+                <p class="font-bold mb-2">${isCorrect ? '正解です！' : '不正解です'}</p>
                 <p class="text-sm">${explanation}</p>
                 ${!isCorrect ? `<p class="text-sm mt-2">正解: ${correct}</p>` : ''}
             </div>

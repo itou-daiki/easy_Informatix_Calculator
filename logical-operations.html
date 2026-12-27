@@ -6,32 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>論理演算学習</title>
     <meta name="description" content="AND, OR, NOT, XOR, NAND, NORなどの論理演算を学習。真理値表とビット演算を理解できます。">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/custom.css">
 </head>
 
-<body class="bg-gray-50 dark:bg-gray-900">
+<body>
     <!-- ヘッダー -->
-    <header class="bg-white dark:bg-gray-800">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-4">
-                <a href="index.html" class="text-gray-600 dark:text-gray-400 hover:text-primary">← 戻る</a>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">論理演算学習</h1>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">ビット論理演算の基礎</p>
-                </div>
-            </div>
-            <button id="theme-toggle"
-                class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
-                <!-- ダークモード切り替え -->
-            </button>
+    <header class="app-bar">
+        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <div class="app-name">
+            <h1>論理演算</h1>
+            <p>真理値表を読み、6種類の演算をビットごとに試す</p>
         </div>
+        <a href="index.html" class="back-link">分野一覧</a>
+        <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <!-- メインコンテンツ -->
     <main class="container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
-        <div class="mb-8 border-b border-gray-200 dark:border-gray-700">
+        <div class="lesson-tabs">
             <div class="flex flex-wrap gap-2">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
                 <button data-tab="truth-table" class="tab-button tab-button-inactive">真理値表</button>
@@ -232,22 +224,20 @@
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ビット列での計算</h3>
                     <div class="grid md:grid-cols-2 gap-6 mb-6">
                         <div>
-                            <label
-                                class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数8ビット）</label>
-                            <input type="text" id="value-a" class="input-field font-mono" placeholder="00000000"
+                            <label for="value-a" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数、1〜8ビット）</label>
+                            <input type="text" id="value-a" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
                                 maxlength="8" value="11001100">
                         </div>
                         <div>
-                            <label
-                                class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数8ビット）</label>
-                            <input type="text" id="value-b" class="input-field font-mono" placeholder="00000000"
+                            <label for="value-b" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数、1〜8ビット）</label>
+                            <input type="text" id="value-b" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
                                 maxlength="8" value="10101010">
                         </div>
                     </div>
 
                     <div class="mb-6">
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算を選択</label>
-                        <select id="operation" class="input-field">
+                        <label for="operation" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算を選択</label>
+                        <select id="operation" data-output="calc-result" data-submit="calc-btn" class="input-field">
                             <option value="and">AND（論理積）</option>
                             <option value="or">OR（論理和）</option>
                             <option value="xor">XOR（排他的論理和）</option>
@@ -258,7 +248,7 @@
 
                     <button id="calc-btn" class="btn-primary mb-6">計算実行</button>
 
-                    <div id="calc-result" class="hidden">
+                    <div id="calc-result" aria-live="polite" class="hidden">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">計算結果</h3>
                         <div id="result-display"></div>
                     </div>
@@ -267,14 +257,14 @@
                 <div>
                     <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">NOT（否定）演算</h3>
                     <div class="mb-6">
-                        <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値（2進数8ビット）</label>
-                        <input type="text" id="not-value" class="input-field font-mono" placeholder="00000000"
+                        <label for="not-value" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値（2進数、1〜8ビット）</label>
+                        <input type="text" id="not-value" data-output="not-result" data-submit="not-btn" class="input-field font-mono" placeholder="00000000"
                             maxlength="8" value="11001100">
                     </div>
 
                     <button id="not-btn" class="btn-primary mb-6">NOT計算</button>
 
-                    <div id="not-result" class="hidden">
+                    <div id="not-result" aria-live="polite" class="hidden">
                         <div id="not-result-display"></div>
                     </div>
                 </div>
@@ -292,7 +282,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         1101 AND 1011 の結果を2進数で答えてください。
                     </p>
-                    <input type="text" id="answer-q1" class="input-field mb-3" placeholder="4桁の2進数を入力">
+                    <input type="text" id="answer-q1" aria-label="問題1の解答" class="input-field mb-3" placeholder="4桁の2進数を入力">
                     <button id="check-q1" class="btn-secondary">答え合わせ</button>
                     <div id="result-q1" class="mt-3"></div>
                 </div>
@@ -303,7 +293,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         0110 OR 1010 の結果を2進数で答えてください。
                     </p>
-                    <input type="text" id="answer-q2" class="input-field mb-3" placeholder="4桁の2進数を入力">
+                    <input type="text" id="answer-q2" aria-label="問題2の解答" class="input-field mb-3" placeholder="4桁の2進数を入力">
                     <button id="check-q2" class="btn-secondary">答え合わせ</button>
                     <div id="result-q2" class="mt-3"></div>
                 </div>
@@ -314,7 +304,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         1100 XOR 1010 の結果を2進数で答えてください。
                     </p>
-                    <input type="text" id="answer-q3" class="input-field mb-3" placeholder="4桁の2進数を入力">
+                    <input type="text" id="answer-q3" aria-label="問題3の解答" class="input-field mb-3" placeholder="4桁の2進数を入力">
                     <button id="check-q3" class="btn-secondary">答え合わせ</button>
                     <div id="result-q3" class="mt-3"></div>
                 </div>
@@ -325,7 +315,7 @@
                     <p class="mb-4 text-gray-700 dark:text-gray-300">
                         NOT 1010 の結果を4ビットの2進数で答えてください。
                     </p>
-                    <input type="text" id="answer-q4" class="input-field mb-3" placeholder="4桁の2進数を入力">
+                    <input type="text" id="answer-q4" aria-label="問題4の解答" class="input-field mb-3" placeholder="4桁の2進数を入力">
                     <button id="check-q4" class="btn-secondary">答え合わせ</button>
                     <div id="result-q4" class="mt-3"></div>
                 </div>
@@ -334,7 +324,7 @@
     </main>
 
     <!-- フッター -->
-    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <footer>
         <div class="container mx-auto px-4 py-8 text-center">
             <p class="mb-2 text-gray-600 dark:text-gray-400">論理演算学習</p>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">

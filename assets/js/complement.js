@@ -6,6 +6,17 @@ class ComplementCalculator {
     }
 
     init() {
+        const bitLength = document.getElementById('bit-length');
+        const decimal = document.getElementById('decimal-input');
+        const setRange = () => {
+            const limit = 2 ** (Number(bitLength.value) - 1);
+            decimal.min = String(-limit);
+            decimal.max = String(limit - 1);
+            decimal.labels[0].textContent = '10進数（' + decimal.min + ' ～ ' + decimal.max + '）';
+        };
+        bitLength.addEventListener('change', setRange);
+        setRange();
+
         // 10進数→2の補数
         const toComplementBtn = document.getElementById('to-complement-btn');
         if (toComplementBtn) {
@@ -79,19 +90,19 @@ class ComplementCalculator {
 
     // 10進数→2の補数変換
     toComplement() {
-        const decimal = parseInt(document.getElementById('decimal-input').value);
+        const decimal = readInteger('decimal-input');
         const bits = parseInt(document.getElementById('bit-length').value);
 
         const min = -(Math.pow(2, bits - 1));
         const max = Math.pow(2, bits - 1) - 1;
 
         if (isNaN(decimal)) {
-            alert('数値を入力してください');
+            showInputError('complement-result', '整数を入力してください');
             return;
         }
 
         if (decimal < min || decimal > max) {
-            alert(`${bits}ビットの範囲（${min} ～ ${max}）で入力してください`);
+            showInputError('complement-result', `${bits}ビットの範囲（${min} ～ ${max}）で入力してください`);
             return;
         }
 
@@ -104,12 +115,12 @@ class ComplementCalculator {
         const binary = document.getElementById('binary-input').value.trim();
 
         if (!binary) {
-            alert('2進数を入力してください');
+            showInputError('decimal-result', '2進数を入力してください');
             return;
         }
 
         if (!/^[01]+$/.test(binary)) {
-            alert('0と1のみで入力してください');
+            showInputError('decimal-result', '0と1のみで入力してください');
             return;
         }
 
@@ -119,12 +130,12 @@ class ComplementCalculator {
 
     // 加減算
     calculate() {
-        const a = parseInt(document.getElementById('calc-a').value);
-        const b = parseInt(document.getElementById('calc-b').value);
+        const a = readInteger('calc-a');
+        const b = readInteger('calc-b');
         const op = document.getElementById('calc-op').value;
 
         if (isNaN(a) || isNaN(b)) {
-            alert('数値を入力してください');
+            showInputError('calc-complement-result', '整数を入力してください');
             return;
         }
 
@@ -133,7 +144,7 @@ class ComplementCalculator {
         const max = 127;
 
         if (a < min || a > max || b < min || b > max) {
-            alert(`8ビットの範囲（-128 ～ 127）で入力してください`);
+            showInputError('calc-complement-result', `8ビットの範囲（-128 ～ 127）で入力してください`);
             return;
         }
 
@@ -188,7 +199,7 @@ class ComplementCalculator {
             stepsHtml = `
                 <div class="step-card">
                     <p class="mb-3 text-gray-700 dark:text-gray-300">
-                        <strong>${decimal}</strong> は正の数なので、そのまま${bits}ビットの2進数に変換します。
+                        <strong>${decimal}</strong> は0以上なので、そのまま${bits}ビットの2進数に変換します。
                     </p>
                     <div class="code-block">
 ${decimal}₁₀ = ${binary}₂
@@ -256,7 +267,7 @@ ${positiveBinary} → ${onesComp}
             stepsHtml = `
                 <div class="step-card">
                     <p class="mb-3 text-gray-700 dark:text-gray-300">
-                        最上位ビットが <strong>0</strong> なので正の数です。そのまま2進数として変換します。
+                        最上位ビットが <strong>0</strong> なので0以上の数です。そのまま2進数として変換します。
                     </p>
                     <div class="code-block">
 ${binary}₂ = ${decimal}₁₀
@@ -332,10 +343,11 @@ ${temp}₂ = ${positive}₁₀<br>
                 <div class="step-card mb-4">
                     <h4 class="font-bold mb-2 text-gray-900 dark:text-white">減算は加算に変換</h4>
                     <p class="text-gray-700 dark:text-gray-300 mb-2">
-                        ${a} - ${b} = ${a} + (-${b})
+                        ${a} − (${b}) = ${a} + (${-b})
                     </p>
                     <div class="code-block">
--${b}の2の補数: ${negB}
+−(${b}) を下位8ビットで表した値: ${negB}
+${b === -128 ? '128 は符号付き8ビットの範囲外なので、下位8ビットだけを加えます。' : ''}
                     </div>
                 </div>
             `;
@@ -347,7 +359,7 @@ ${temp}₂ = ${positive}₁₀<br>
                     <div class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                         ${a} ${opSymbol} ${b} = ${result}
                     </div>
-                    ${overflow ? '<p class="text-red-600 font-bold">⚠️ オーバーフロー発生</p>' : ''}
+                    ${overflow ? '<p class="text-red-600 font-bold">オーバーフロー（8ビットでの値は ${this.complementToDecimal(binaryResult)}）</p>' : ''}
                 </div>
 
                 ${processHtml}
@@ -356,7 +368,7 @@ ${temp}₂ = ${positive}₁₀<br>
                     <h4 class="font-bold mb-3 text-gray-900 dark:text-white">2進数での${opName}</h4>
                     <div class="code-block text-right">
   ${binaryA} (${a})<br>
-${op === 'add' ? '+' : '+'} ${op === 'sub' ? this.decimalToComplement(-b, 8) : binaryB} (${op === 'sub' ? -b : b})<br>
++ ${op === 'sub' ? this.decimalToComplement(-b, 8) : binaryB} (${op === 'sub' ? -b : b})<br>
 = ${binaryResult}
                     </div>
                 </div>
@@ -401,7 +413,7 @@ ${op === 'add' ? '+' : '+'} ${op === 'sub' ? this.decimalToComplement(-b, 8) : b
         const checkQ2 = document.getElementById('check-q2');
         if (checkQ2) {
             checkQ2.addEventListener('click', () => {
-                const answer = parseInt(document.getElementById('answer-q2').value);
+                const answer = readInteger('answer-q2');
                 const correct = -3;
                 this.showQuizResult('result-q2', answer, correct,
                     'MSBが1なので負の数。反転: 00000010 → +1: 00000011 = 3 → -3');
@@ -434,11 +446,11 @@ ${op === 'add' ? '+' : '+'} ${op === 'sub' ? this.decimalToComplement(-b, 8) : b
     // 練習問題の結果表示
     showQuizResult(elementId, answer, correct, explanation) {
         const element = document.getElementById(elementId);
-        const isCorrect = answer == correct;
+        const isCorrect = answer === correct;
 
         const html = `
             <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
-                <p class="font-bold mb-2">${isCorrect ? '✅ 正解です！' : '❌ 不正解です'}</p>
+                <p class="font-bold mb-2">${isCorrect ? '正解です！' : '不正解です'}</p>
                 <p class="text-sm">${explanation}</p>
                 ${!isCorrect ? `<p class="text-sm mt-2">正解: ${correct}</p>` : ''}
             </div>

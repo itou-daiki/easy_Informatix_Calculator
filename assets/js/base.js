@@ -23,18 +23,22 @@ class BaseConverter {
         const toBase = parseInt(document.getElementById('to-base').value);
 
         if (!inputValue) {
-            alert('値を入力してください');
+            showInputError('conversion-result', '変換する値を半角で入力してください。');
             return;
         }
 
         // 入力値の妥当性チェック
         if (!this.isValidNumber(inputValue, fromBase)) {
-            alert(`${fromBase}進数として無効な値です`);
+            showInputError('conversion-result', fromBase + '進数は半角の ' + '0123456789ABCDEF'.slice(0, fromBase) + ' を使ってください。');
             return;
         }
 
         // 変換実行
         const decimalValue = this.toDecimal(inputValue, fromBase);
+        if (!Number.isSafeInteger(decimalValue) || inputValue.length > 64) {
+            showInputError('conversion-result', '64桁以内で、10進数で 0 〜 9,007,199,254,740,991 の値を入力してください。');
+            return;
+        }
         const result = this.fromDecimal(decimalValue, toBase);
 
         // 結果表示
@@ -96,7 +100,7 @@ class BaseConverter {
             `;
         } else {
             // 位取り記数法による計算過程
-            const digits = value.toUpperCase().split('').reverse();
+            const digits = value.toUpperCase().split('');
 
             // 位取り表を作成
             html = `
@@ -114,7 +118,7 @@ class BaseConverter {
                                     <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
                                         ${base}<sup>${digits.length - 1 - i}</sup>
                                     </th>
-                                `).reverse().join('')}
+                                `).join('')}
                             </tr>
                         </thead>
                         <tbody>
@@ -128,7 +132,7 @@ class BaseConverter {
                                             ${weight}
                                         </td>
                                     `;
-                                }).reverse().join('')}
+                                }).join('')}
                             </tr>
                             <tr>
                                 <td class="p-2 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">値</td>
@@ -136,7 +140,7 @@ class BaseConverter {
                                     <td class="p-2 text-center border border-gray-300 dark:border-gray-600">
                                         <div class="digit-box">${digit}</div>
                                     </td>
-                                `).reverse().join('')}
+                                `).join('')}
                             </tr>
                         </tbody>
                     </table>
@@ -151,7 +155,7 @@ class BaseConverter {
                             const position = digits.length - 1 - i;
                             const weight = Math.pow(base, position);
                             return `${digit}×${weight}`;
-                        }).reverse().join(' + ')}
+                        }).join(' + ')}
                     </p>
                     <p class="text-gray-700 dark:text-gray-300 font-mono text-lg mt-2">
                         = ${digits.map((digit, i) => {
@@ -159,7 +163,7 @@ class BaseConverter {
                             const position = digits.length - 1 - i;
                             const weight = Math.pow(base, position);
                             return digitValue * weight;
-                        }).reverse().join(' + ')}
+                        }).join(' + ')}
                     </p>
                     <p class="text-gray-700 dark:text-gray-300 font-mono text-lg mt-2">
                         = <strong class="text-primary text-2xl">${decimal}</strong>
@@ -251,7 +255,7 @@ class BaseConverter {
                             }).join(' + ')}
                         </p>
                         <p class="text-gray-700 dark:text-gray-300 font-mono mt-2">
-                            = <strong class="text-primary text-xl">${decimal}</strong>₁₀ ✓
+                            = <strong class="text-primary text-xl">${decimal}</strong>₁₀
                         </p>
                     </div>
                 </div>
@@ -272,7 +276,7 @@ class BaseConverter {
             let current = decimal;
 
             if (current === 0) {
-                steps.push({ quotient: 0, remainder: 0, remainderChar: '0' });
+                steps.push({ dividend: 0, quotient: 0, remainder: 0, remainderChar: '0' });
             } else {
                 while (current > 0) {
                     const quotient = Math.floor(current / base);
@@ -305,7 +309,7 @@ class BaseConverter {
                             ${steps.reverse().map(s => `<div class="digit-box">${s.remainderChar}</div>`).join('')}
                         </div>
                         <p class="text-gray-700 dark:text-gray-300 mt-3">
-                            → 結果: <strong class="text-secondary text-xl">${result}</strong> (${base}進数) ✓
+                            → 結果: <strong class="text-secondary text-xl">${result}</strong> (${base}進数)
                         </p>
                     </div>
                 </div>
@@ -338,7 +342,7 @@ class BaseConverter {
         const checkQ1 = document.getElementById('check-q1');
         if (checkQ1) {
             checkQ1.addEventListener('click', () => {
-                const answer = parseInt(document.getElementById('answer-q1').value);
+                const answer = readInteger('answer-q1');
                 const correct = 13;
                 this.showQuizResult('result-q1', answer, correct,
                     '計算過程: 1×2³ + 1×2² + 0×2¹ + 1×2⁰ = 8 + 4 + 0 + 1 = 13');
@@ -360,7 +364,7 @@ class BaseConverter {
         const checkQ3 = document.getElementById('check-q3');
         if (checkQ3) {
             checkQ3.addEventListener('click', () => {
-                const answer = parseInt(document.getElementById('answer-q3').value);
+                const answer = readInteger('answer-q3');
                 const correct = 26;
                 this.showQuizResult('result-q3', answer, correct,
                     '計算過程: 1×16¹ + A×16⁰ = 1×16 + 10×1 = 16 + 10 = 26');
@@ -371,11 +375,11 @@ class BaseConverter {
     // 練習問題の結果表示
     showQuizResult(elementId, answer, correct, explanation) {
         const element = document.getElementById(elementId);
-        const isCorrect = answer == correct;
+        const isCorrect = answer === correct;
 
         const html = `
             <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
-                <p class="font-bold mb-2">${isCorrect ? '✅ 正解です！' : '❌ 不正解です'}</p>
+                <p class="font-bold mb-2">${isCorrect ? '正解です！' : '不正解です'}</p>
                 <p class="text-sm">${explanation}</p>
                 ${!isCorrect ? `<p class="text-sm mt-2">正解: ${correct}</p>` : ''}
             </div>

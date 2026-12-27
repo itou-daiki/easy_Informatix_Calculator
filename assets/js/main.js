@@ -1,9 +1,35 @@
+// 入力欄と結果は対にして扱い、値が変わった時点で前の答えを消す。
+function showInputError(outputId, message) {
+    const output = document.getElementById(outputId);
+    output.classList.add('hidden');
+    let note = document.getElementById(outputId + '-error');
+    if (!note) {
+        note = document.createElement('p');
+        note.id = outputId + '-error';
+        note.className = 'alert alert-error';
+        note.setAttribute('role', 'alert');
+        output.before(note);
+    }
+    note.textContent = message;
+}
+
+function clearResult(id) {
+    document.getElementById(id + '-error')?.remove();
+    document.getElementById(id).classList.add('hidden');
+}
+
+function readInteger(id) {
+    const value = document.getElementById(id).valueAsNumber;
+    return Number.isSafeInteger(value) ? value : NaN;
+}
+
 // 共通ユーティリティ関数
 
 // ダークモード管理
 class ThemeManager {
     constructor() {
-        this.theme = localStorage.getItem('theme') || 'light';
+        this.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try { this.theme = localStorage.getItem('theme') || this.theme; } catch { /* 保存不可でも使える */ }
         this.init();
     }
 
@@ -16,7 +42,7 @@ class ThemeManager {
 
     toggle() {
         this.theme = this.theme === 'light' ? 'dark' : 'light';
-        localStorage.setItem('theme', this.theme);
+        try { localStorage.setItem('theme', this.theme); } catch { /* このページ内で反映 */ }
         document.documentElement.classList.toggle('dark');
         this.updateToggleButton();
     }
@@ -24,6 +50,8 @@ class ThemeManager {
     updateToggleButton() {
         const btn = document.getElementById('theme-toggle');
         if (btn) {
+            btn.setAttribute('aria-label', this.theme === 'light' ? 'ダークモードへ' : 'ライトモードへ');
+            btn.title = btn.getAttribute('aria-label');
             btn.innerHTML = this.theme === 'light'
                 ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>'
                 : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>';
@@ -42,6 +70,7 @@ class TabManager {
         const tabButtons = document.querySelectorAll('[data-tab]');
 
         tabButtons.forEach(button => {
+            button.setAttribute('aria-pressed', String(button.classList.contains('tab-button-active')));
             button.addEventListener('click', () => {
                 const tabName = button.getAttribute('data-tab');
 
@@ -56,11 +85,13 @@ class TabManager {
                 groupButtons.forEach(btn => {
                     btn.classList.remove('tab-button-active');
                     btn.classList.add('tab-button-inactive');
+                    btn.setAttribute('aria-pressed', 'false');
                 });
 
                 // クリックされたボタンをアクティブに
                 button.classList.remove('tab-button-inactive');
                 button.classList.add('tab-button-active');
+                button.setAttribute('aria-pressed', 'true');
 
                 // すべてのコンテンツを非表示に
                 groupContents.forEach(content => {
@@ -79,11 +110,15 @@ class TabManager {
 // プログレス管理
 class ProgressManager {
     constructor() {
-        this.data = JSON.parse(localStorage.getItem('learning-progress') || '{}');
+        this.data = {};
+        try {
+            const saved = JSON.parse(localStorage.getItem('learning-progress'));
+            if (saved && typeof saved === 'object' && !Array.isArray(saved)) this.data = saved;
+        } catch { /* 保存データが読めない場合はこのページ内で記録する */ }
     }
 
     markComplete(section, item) {
-        if (!this.data[section]) {
+        if (!Array.isArray(this.data[section])) {
             this.data[section] = [];
         }
         if (!this.data[section].includes(item)) {
@@ -101,7 +136,7 @@ class ProgressManager {
     }
 
     save() {
-        localStorage.setItem('learning-progress', JSON.stringify(this.data));
+        try { localStorage.setItem('learning-progress', JSON.stringify(this.data)); } catch { /* 保存不可 */ }
     }
 
     reset() {
@@ -188,6 +223,7 @@ class NotificationManager {
     static createContainer() {
         const container = document.createElement('div');
         container.id = 'notification-container';
+        container.setAttribute('role', 'status');
         container.className = 'fixed top-4 right-4 z-50';
         document.body.appendChild(container);
         return container;
@@ -200,6 +236,25 @@ document.addEventListener('DOMContentLoaded', () => {
     window.progressManager = new ProgressManager();
     window.tabManager = new TabManager(); // タブマネージャーを自動初期化
 
+    document.querySelectorAll('[data-output]').forEach(field => {
+        field.addEventListener('input', () => clearResult(field.dataset.output));
+        field.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing && field.type !== 'radio' && field.type !== 'checkbox') {
+                event.preventDefault();
+                document.getElementById(field.dataset.submit).click();
+            }
+        });
+    });
+    document.querySelectorAll('[id*="answer-q"]').forEach(field => {
+        const status = document.getElementById(field.id.replace('answer-', 'result-'));
+        status.setAttribute('aria-live', 'polite');
+        field.addEventListener('input', () => status.replaceChildren());
+        field.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                document.getElementById(field.id.replace('answer-', 'check-')).click();
+            }
+        });
+    });
     // テーマ切り替えボタンのイベント
     const themeToggle = document.getElementById('theme-toggle');
     if (themeToggle) {

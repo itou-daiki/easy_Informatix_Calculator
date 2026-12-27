@@ -236,6 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.progressManager = new ProgressManager();
     window.tabManager = new TabManager(); // タブマネージャーを自動初期化
 
+    mountCalculationNotes();
     document.querySelectorAll('[data-output]').forEach(field => {
         field.addEventListener('input', () => clearResult(field.dataset.output));
         field.addEventListener('keydown', event => {
@@ -281,3 +282,59 @@ window.ProgressManager = ProgressManager;
 window.TabManager = TabManager;
 window.NumberFormatter = NumberFormatter;
 window.NotificationManager = NotificationManager;
+
+// Keep a worked example on screen while trying another set of inputs.
+function mountCalculationNotes() {
+    const ids = new Set(Array.from(document.querySelectorAll('[data-output]'), field => field.dataset.output));
+    if (document.getElementById('shift-results')) ids.add('shift-results');
+    for (const id of ids) {
+        const result = document.getElementById(id);
+        if (!result) continue;
+        const tools = document.createElement('div');
+        const keep = document.createElement('button');
+        keep.className = 'btn-secondary';
+        keep.type = 'button';
+        keep.textContent = 'この計算を残して比べる';
+        const memo = document.createElement('details');
+        memo.hidden = true;
+        const label = document.createElement('summary');
+        label.style.cursor = 'pointer';
+        const value = document.createElement('div');
+        value.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;padding:.6em 0';
+        const clear = document.createElement('button');
+        clear.className = 'btn-secondary';
+        clear.type = 'button';
+        clear.textContent = '残した計算を消す';
+        memo.append(label, value, clear);
+        tools.append(keep, memo);
+        tools.style.marginBlock = '1rem';
+        result.after(tools);
+        const sync = () => {
+            keep.hidden = result.classList.contains('hidden') || result.hidden || !result.textContent.trim();
+            keep.style.display = keep.hidden ? 'none' : '';
+            tools.hidden = keep.hidden && memo.hidden;
+        };
+        keep.addEventListener('click', () => {
+            if (!result.getClientRects().length) return;
+            const fields = id === 'shift-results'
+                ? [document.getElementById('shift-number'),document.getElementById('shift-type'),document.getElementById('shift-amount')]
+                : [...document.querySelectorAll('[data-output="'+id+'"]')];
+            const inputs = fields.filter(el=>!['radio','checkbox'].includes(el.type)||el.checked)
+                .map(el=>(el.labels?.[0]?.innerText.trim()||el.getAttribute('aria-label')||'入力')+'　'+
+                    (el.selectedOptions?.[0]?.textContent||el.value));
+            label.textContent = '残した計算　'+inputs.join(' ／ ');
+            value.textContent = result.innerText.trim();
+            memo.hidden = false;
+            memo.open = true;
+            keep.textContent = '今回の計算に入れ替える';
+        });
+        clear.onclick = () => {
+            memo.hidden = true;
+            label.textContent = value.textContent = '';
+            keep.textContent = 'この計算を残して比べる';
+            sync();
+        };
+        new MutationObserver(sync).observe(result,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
+        sync();
+    }
+}

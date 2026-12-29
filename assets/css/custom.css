@@ -219,7 +219,26 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     .card > .btn-primary { width: 100%; }
 }
 
-/* 符号付き8ビットの筆算。符号桁と下位7桁を区切り、縦の位を揃える。 */
+/* 加減算の条件と筆算 */
+.calc-fields, .sum-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 1rem;
+}
+.calc-fields { grid-template-columns: 1fr 1fr 3fr; margin-bottom: 1rem; }
+.calc-fields > label { font-size: .875rem; font-weight: bold; }
+.calc-fields select { font-size: 1rem; font-weight: normal; }
+.calc-fields > label select { margin-top: .5rem; }
+.bit-readings { margin-block: .75rem 1rem; }
+.bit-readings caption { font-size: 1.2rem; font-weight: bold; color: var(--deep); }
+.bit-readings th { width: 7rem; white-space: nowrap; }
+.bit-readings td { text-align: left; }
+.bit-readings caption span, .bit-readings strong, .exact-bits { white-space: nowrap; }
+.exact-bits { font-weight: bold; font-size: 1.1em; }
+.exact-bits span { padding-right: .15em; margin-right: .15em; border-right: 2px solid; }
+.other-reading { margin-top: .8rem; padding-top: .55rem; border-top: 1px solid var(--rule); }
+
 .signed-summary, .signed-work {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -228,7 +247,7 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
 .signed-summary > div { padding: .8rem .4rem; font-weight: 700; }
 .signed-summary > div + div { background: var(--active); color: var(--deep); }
 .signed-summary strong { display: block; font-size: clamp(1.25rem, 2.3vw, 1.8rem); }
-.signed-term { white-space: nowrap; }
+.signed-work > div, .signed-summary > div { min-width: 0; }
 .signed-work { align-items: start; gap: 1.5rem; margin-top: 1.25rem; }
 .signed-sum caption { font-weight: 700; text-align: left; margin-bottom: .5rem; }
 .signed-sum th { text-align: left; }
@@ -239,7 +258,8 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     letter-spacing: .15em;
     white-space: nowrap;
 }
-.signed-sum code::first-letter {
+.signed-sum.wide-word code { letter-spacing: .04em; font-size: clamp(1rem, 2vw, 1.45rem); }
+.signed-sum.with-sign code::first-letter {
     color: var(--deep);
     border-right: 2px solid var(--control);
     margin-right: .2em;
@@ -293,6 +313,9 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
         gap: 1.5rem;
     }
     .work-pair:has(details[open]:not([hidden])) .signed-work { grid-template-columns: 1fr; gap: .8rem; }
+    .work-pair:has(details[open]) .signed-summary > div { padding-block: .25rem; }
+    .work-pair:has(details[open]) .signed-sum :is(th, td) { padding-block: .14rem; }
+    .work-pair:has(details[open]) .signed-summary + .alert { padding-block: .5rem; }
     .work-pair details { border-top: none; padding-top: 0; }
     .work-pair:has(details[open]:not([hidden])) > [data-worked]::before {
         content: "今回の計算";
@@ -331,6 +354,9 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     .place-table th { width: 3rem; }
     .division-table td:first-child { width: 44%; }
 }
+@media (max-width: 380px) {
+    .place-table :is(th, td) { padding-inline: 1px; }
+}
 summary { cursor: pointer; }
 .alert summary { padding-top: .55rem; color: var(--deep); }
 .float-input { display: flex; gap: .75rem; }
@@ -341,7 +367,14 @@ summary { cursor: pointer; }
 @media (max-width: 767px) {
     .base-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .base-fields > div:first-child { grid-column: 1 / -1; }
-    .sum-fields { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); gap: .5rem; }
+    .calc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .sum-fields { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); gap: .5rem; }
     .sum-fields .input-field { padding-inline: .4rem; }
     .sum-fields label span { display: none; }
+    .bit-readings th { width: 5.2rem; }
+    .bit-readings :is(th, td) { padding: .4rem; }
+    .signed-sum.wide-word code { font-size: 1rem; letter-spacing: 0; }
+    .signed-sum.wide-word th { font-size: .85rem; }
+    .signed-sum.wide-word caption { font-size: .95rem; }
+    .signed-sum.wide-word :is(th, td) { padding-inline: .14rem; }
 }

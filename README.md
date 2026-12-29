@@ -14,7 +14,7 @@
 | **データ量** | 画像・音声・動画のデータ量計算、単位変換 |
 | **論理演算** | AND, OR, NOT, XOR, NAND, NOR |
 | **シフト演算** | 左シフト・右シフトのビット操作と数学的効果 |
-| **2の補数** | 負数表現、補数による加減算 |
+| **2の補数** | 負数表現、符号付き・符号なしの読み方、1〜16ビットの加減算 |
 | **浮動小数点数** | IEEE 754形式（16/32/64bit）の構造と変換 |
 
 ## ✨ 特徴
@@ -73,15 +73,18 @@ python3 -m http.server 8000
 
 予想欄は空欄でも計算できます。予想が外れたら、ヒントを読んで同じ欄で直すか、「解答と途中式を見る」を選びます。どの桁の何を見直したか、その場で説明してみましょう。残した計算はそのページを開いている間だけ表示されます。
 
+別の境界を試すには「加減算」で符号なし6ビットの 63 + 1 を計算して残し、7ビットに変えます。数学上の和と、欄に残るビット列のどちらが変わるでしょうか。次に、同じ7桁を符号付きで読むと左端の重みがどう変わるかを「変換ツール」で確かめます。
+
 ## 設計の参考にした公開資料
 
-2026年12月29日参照。各サイトの説明や操作を比較し、教材のコードや図は独自に作成しました。
+2026年12月29日参照（Arm は12月30日）。各サイトの説明や操作を比較し、教材のコードや図は独自に作成しました。
 
 | 資料 | 参考にした点と今回の選択 |
 |---|---|
 | [CS Field Guide の数の表現](https://www.csfieldguide.org.nz/en/chapters/data-representation/numbers/)・[公開リポジトリ](https://github.com/uccser/cs-field-guide) | 各ビットの重みと表せる最大値の関係を、15 と 16 を同じ位にそろえた表で追えるようにした。入力した予想を見直すため、カードをめくる操作の追加は見送った。 |
 | [Runestone の割り算法](https://runestone.academy/ns/books/published/welcomecs/DataRepresentation/BinaryConversions2.html)・[基数変換とスタック](https://runestone.academy/ns/books/published/pswadsup/basic-ds_converting-decimal-numbers-to-binary-numbers.html?mode=browsing) | 最初に求まる余りが右端になることを、各行の「書く位置」と対応させた。16進数の余りは数値と文字を併記した。スタックの実装解説はこの活動の範囲外とした。 |
-| [Binary Addition and Subtraction](https://github.com/maxwell-hauser/py_08_binary_addition_subtraction)・[Sprout24 の加算器](https://www.sprout24.net/adder/) | 右からの繰り上がりと、符号付きの範囲の判定を別々に追えるようにした。24ビットの回路全体を再現すると小さい画面で各桁を読みにくいため、8ビットの筆算を使った。 |
+| [Binary Addition and Subtraction](https://github.com/maxwell-hauser/py_08_binary_addition_subtraction)・[Sprout24 の加算器](https://www.sprout24.net/adder/) | 右からの繰り上がりと、符号付きの範囲の判定を別々に追えるようにした。24ビットの回路全体を再現すると小さい画面で各桁を読みにくいため、幅を選べる筆算にした。 |
+| [Arm の条件フラグの解説](https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/condition-codes-1-condition-flags-and-codes) | 同じ加算でも、符号付きと符号なしでは範囲を超える条件が異なる。両方の読みを一つの筆算に添え、命令やフラグ名の暗記は求めない。 |
 | [Float Toy](https://github.com/evanw/float-toy)・[IEEE-754 Floating Point Converter](https://www.h-schmidt.net/FloatConverter/IEEE754.html) | ビット列と変換後の数値・誤差を一緒に見せる点を生かし、2回の変換過程を並べた。入力を変えた時点で答えが出ないよう、ビットの即時編集は採用していない。 |
 | [Berkeley SoftFloat の丸めモード](https://www.jhauser.us/arithmetic/SoftFloat-3/doc/SoftFloat.html) | 最近接偶数丸めに絞り、中間かどうかと残す部分の末尾を説明する。複数の丸めモードの選択は設けず、中点の両側・指数が変わる境界をテストする。 |
 
@@ -96,5 +99,6 @@ Node.js と Playwright が使える環境で、次の手順で確認できます
 別のポートを使う場合は環境変数 `BASE_URL` と `LESSON_URL` の両方に末尾が `/` のURLを指定してください。`node --test tests/arithmetic.cjs` だけならブラウザ・サーバーは不要です。
 
 - 基数変換は64桁以内で、10進数で 0 〜 9,007,199,254,740,991 を扱います。余りの順序を整数の表記と照合し、各行の商と余りから元の値を復元します。
-- 2の補数は1〜16桁の全ビット列を符号付き整数と照合します。8ビットの和・差は全組み合わせで、保存するビット列と各桁への繰り上がりを確認します。引き算では B を反転して 1 を加えた下位8ビットを A に足します。9桁目はこの最後の加算からの繰り上がりです。
+- 2の補数は1〜16桁の全ビット列を符号付き整数と照合します。8ビットの和・差は全組み合わせで、保存するビット列と各桁への繰り上がりを確認します。
+- 符号付き・符号なしの加減算は1〜6ビットの全入力対と7〜16ビットの境界付近で、数学上の答え、指定幅の値、桁あふれ、繰り上がりを BigInt を使った別計算と照合します。引き算では B を反転して 1 を加えた下位 n ビットを A に足します。表示する繰り上がりは、この最後の加算で n 桁から出る値です。
 - 浮動小数点数は入力を分数として保持し、指定精度で最近接偶数丸めを行います。中点とその前後の十進文字列を正確に生成して検証し、ブラウザでも DataView と照合します。

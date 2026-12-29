@@ -177,3 +177,145 @@ test('別の基数への切り替え、保存の入れ替え、最大値と範�
     assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('[id]')].filter(el =>
         el !== document.getElementById(el.id)).map(el => el.id)), []);
 });
+
+test('符号なし6桁の63 + 1を7桁と比較し、予想と保存した筆算を分離する', async t => {
+    const p = await open(t, 'complement', 'calculator', 390);
+    assert.equal(await p.locator('#calc-width').count(), 1);
+    await p.selectOption('#calc-mode', 'unsigned');
+    await p.selectOption('#calc-width', '6');
+    await p.fill('#calc-a', '63');
+    await p.fill('#calc-b', '1');
+    await p.fill('#sum-guess', '1000000');
+    await p.press('#sum-guess', 'Enter');
+    assert.match(await p.innerText('#sum-feedback'), /7桁.*和.*合っています.*下位6ビット/);
+    assert.ok(await p.isHidden('#calc-complement-result'));
+    await p.fill('#sum-guess', '000000');
+    await p.selectOption('#overflow-guess', 'yes');
+    await p.selectOption('#carry-guess', '1');
+    await p.press('#sum-guess', 'Enter');
+    const out = p.locator('#calc-complement-result');
+    assert.match(await p.innerText('#sum-feedback'), /一致/);
+    assert.match(await out.innerText(), /63 \+ 1 = 64/);
+    assert.match(await out.innerText(), /7桁.*必要/);
+    assert.equal(await out.locator('.exact-bits').innerText(), '1000000');
+    assert.equal(await out.locator('.signed-sum tr:last-child code').innerText(), '000000');
+    assert.match(await out.innerText(), /7桁目への繰り上がりは 1/);
+    assert.match(await out.innerText(), /符号付き.*-1 \+ 1 = 0/);
+    await p.getByRole('button', {name:'この計算を残して比べる'}).click();
+    await p.selectOption('#calc-width', '7');
+    assert.ok(await out.isHidden());
+    for (const id of ['sum','carry','overflow']) assert.equal(await p.inputValue('#' + id + '-guess'), '');
+    assert.equal(await p.inputValue('#calc-a'), '63');
+    assert.equal(await p.getAttribute('#calc-a','max'), '127');
+    await p.press('#calc-b','Enter');
+    assert.match(await out.innerText(), /オーバーフローなし/);
+    assert.match(await out.innerText(), /8桁目への繰り上がりは 0/);
+    assert.equal(await out.locator('.signed-sum tr:last-child code').innerText(), '1000000');
+    assert.match(await out.innerText(), /符号付き.*63 \+ 1 = 64.*-64/);
+    assert.match(await p.innerText('details[open]'), /下位6ビット/);
+    assert.doesNotMatch(await p.innerText('details[open]'), /下位7ビット/);
+});
+
+test('入力が入らない場合は、両方の値を保てる設定でやり直せる', async t => {
+    const p = await open(t, 'complement', 'calculator', 390);
+    await p.selectOption('#calc-width', '5');
+    await p.fill('#calc-a', '31');
+    await p.press('#calc-b', 'Enter');
+    const error = p.locator('[role=alert]');
+    assert.match(await error.innerText(), /値A.*符号付き5ビット.*符号なし5ビット/);
+    await p.selectOption('#calc-mode', 'unsigned');
+    assert.equal(await p.inputValue('#calc-a'), '31');
+    await p.press('#calc-b', 'Enter');
+    assert.equal(await p.innerText('#unsigned-result'), '0');
+    await p.fill('#calc-b', '-1');
+    await p.press('#calc-b', 'Enter');
+    assert.match(await error.innerText(), /値B.*符号なし5ビット.*符号付き6ビット/);
+    await p.selectOption('#calc-mode', 'signed');
+    await p.selectOption('#calc-width', '6');
+    await p.press('#calc-b', 'Enter');
+    assert.equal(await p.innerText('#signed-result'), '30');
+});
+
+test('同じビット列の左端を符号付き・符号なしの両方の重みで読む', async t => {
+    const p = await open(t, 'complement', 'converter', 320);
+    for (const [word, signed, unsigned] of [
+        ['1', -1, 1], ['10000', -16, 16], ['11111', -1, 31], ['011111', 31, 31],
+        ['1010011', -45, 83], ['1000000000000000', -32768, 32768]
+    ]) {
+        await p.fill('#binary-input', word);
+        await p.press('#binary-input','Enter');
+        const rows = p.locator('#decimal-result .bit-readings tr');
+        assert.equal(await rows.count(), 2);
+        assert.ok((await rows.nth(0).innerText()).includes('符号付き'));
+        assert.ok((await rows.nth(0).innerText()).includes(signed + '₁₀'));
+        assert.ok((await rows.nth(1).innerText()).includes('符号なし'));
+        assert.ok((await rows.nth(1).innerText()).includes(unsigned + '₁₀'));
+        if (signed < 0) {
+            assert.match(await p.innerText('#decimal-result .step-card:first-child'), /符号付き.*負の数/);
+            assert.match(await p.innerText('#decimal-result'), /絶対値.*符号なし/);
+        }
+    }
+    await p.selectOption('#bit-length', '7');
+    await p.fill('#decimal-input', '-64');
+    await p.press('#decimal-input','Enter');
+    const result = p.locator('#complement-result');
+    assert.match(await result.innerText(), /1000000/);
+    assert.match(await result.innerText(), /符号なし.*64₁₀/);
+    await p.selectOption('#bit-length','6');
+    assert.ok(await result.isHidden());
+    await p.press('#decimal-input','Enter');
+    assert.match(await p.innerText('[role=alert]'), /-32 ～ 31/);
+});
+
+test('最上位が変わる桁あふれと負になる引き算を、桁数と符号で区別する', async t => {
+    const p = await open(t, 'complement', 'calculator', 320);
+    const out = p.locator('#calc-complement-result');
+    for (const [width, mode, a, op, b, exactBits, kept, carry, value] of [
+        [5,'unsigned',31,'add',1,'100000','00000',1,0],
+        [5,'signed',15,'add',1,'010000','10000',0,-16],
+        [5,'signed',-16,'sub',1,'101111','01111',1,15],
+        [7,'signed',0,'sub',-64,'01000000','1000000',0,-64],
+        [4,'unsigned',2,'sub',5,null,'1101',0,13],
+        [1,'signed',-1,'add',-1,'10','0',1,0],
+        [16,'unsigned',65535,'add',1,'10000000000000000','0000000000000000',1,0],
+    ]) {
+        await p.selectOption('#calc-width', String(width));
+        await p.selectOption('#calc-mode', mode);
+        await p.fill('#calc-a', String(a));
+        await p.fill('#calc-b', String(b));
+        await p.selectOption('#calc-op', op);
+        await p.press('#calc-b','Enter');
+        const text = await out.innerText();
+        assert.match(text, /オーバーフローあり/);
+        assert.doesNotMatch(text, /NaN|undefined/);
+        assert.ok(text.includes((width + 1) + '桁目への繰り上がりは ' + carry));
+        assert.equal(await out.locator('#' + mode + '-result').innerText(), String(value));
+        assert.equal(await out.locator('.signed-sum tr:last-child code').innerText(), kept);
+        if (exactBits) assert.equal(await out.locator('.exact-bits').innerText(), exactBits);
+        else assert.match(text, /符号なしでは.*負数/);
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    }
+    await p.selectOption('#calc-mode','signed');
+    assert.ok(await out.isHidden());
+    await p.press('#calc-b','Enter');
+    assert.match(await p.innerText('[role=alert]'), /値A.*-32768 ～ 32767/);
+});
+
+test('基数変換で桁が増えたときだけ、元の幅に残る部分と和を結びつける', async t => {
+    const p = await open(t, 'base-conversion', 'converter', 1280);
+    const run = async value => {
+        await p.fill('#input-value', String(value));
+        await p.press('#input-value','Enter');
+    };
+    await run(511);
+    await p.getByRole('button', {name:'この計算を残して比べる'}).click();
+    await run(512);
+    const text = await p.innerText('#step2-base');
+    assert.match(text, /512の位に.*繰り上が.*10桁/);
+    assert.match(text, /下位9桁.*000000000/);
+    await p.setViewportSize({ width: 320, height: 640 });
+    const scroll = await p.locator('#step2-base .overflow-x-auto').evaluate(el => el.scrollWidth - el.clientWidth);
+    assert.equal(scroll, 0, '512の位から一の位まで一度に見える');
+    await run(513);
+    assert.doesNotMatch(await p.innerText('#step2-base'), /下位9桁/);
+});

@@ -123,3 +123,44 @@ test('半精度の中点のわずか上を倍精度に先に丸めない', () =>
     assert.equal(bitsFor('1.0004882812500000000000001', 16), '0011110000000001');
     assert.equal(bitsFor('1.0004882812499999999999999', 16), '0011110000000000');
 });
+
+test('幅と符号を変えても、同じビット列の読み・桁あふれ・加算の繰り上がりが一致する', () => {
+    for (let bits = 1; bits <= 16; bits++) {
+        const size = 2 ** bits;
+        const high = size / 2;
+        // 短い幅は全組み合わせ。長い幅では符号の境界と両端、その隣を必ず含める。
+        const words = bits <= 6 ? Array.from({ length: size }, (_, i) => i)
+            : [0, 1, 2, high - 2, high - 1, high, high + 1, size - 2, size - 1];
+        for (const x of words) for (const y of words) {
+            const read = (raw, withSign) => withSign ? Number(BigInt.asIntN(bits, BigInt(raw))) : raw;
+            for (const withSign of [true, false]) for (const subtract of [false, true]) {
+                const work = signed.calculateWord(read(x, withSign), read(y, withSign), subtract, bits, withSign);
+                const rawSum = BigInt(x) + (subtract ? -BigInt(y) : BigInt(y));
+                const low = BigInt.asUintN(bits, rawSum);
+                assert.equal(work.sum.bits, low.toString(2).padStart(bits, '0'));
+                const added = subtract ? BigInt.asUintN(bits, -BigInt(y)) : BigInt(y);
+                assert.equal(work.sum.carry, Number(BigInt(x) + added >= BigInt(size)));
+                for (let i = 0; i < bits; i++) {
+                    const place = 2 ** i;
+                    const carry = x % place + Number(added) % place >= place;
+                    assert.equal(work.sum.incoming.at(-1 - i), carry ? '1' : '0');
+                }
+                for (const [view, sign] of [[work.current, withSign], [work.other, !withSign]]) {
+                    const exact = read(x, sign) + (subtract ? -read(y, sign) : read(y, sign));
+                    const stored = read(Number(low), sign);
+                    assert.equal(view.result, exact);
+                    assert.equal(view.stored, stored);
+                    assert.equal(view.overflow, stored !== exact);
+                }
+                const { result, overflow } = work.current;
+                if (overflow && (withSign || result >= 0)) {
+                    const widened = BigInt.asUintN(bits + 1, BigInt(result));
+                    assert.equal(work.extended, widened.toString(2).padStart(bits + 1, '0'));
+                    assert.equal(work.extended.slice(1), work.sum.bits);
+                } else {
+                    assert.equal(work.extended, null);
+                }
+            }
+        }
+    }
+});

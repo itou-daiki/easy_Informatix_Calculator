@@ -69,9 +69,10 @@ function carryReason(previous, digits, base, decimal) {
     let count = 0;
     while (parseInt(previous.digits.at(-1 - count), base) === base - 1) count++;
     if (!count) return '<p data-comparison>1 を足すと一の位だけが変わります。</p>';
-    const increased = digits.length > previous.digits.length;
-    return `<p class="carry-reason" data-comparison>${previous.decimal} に 1 を足すと、右から${count}桁がすべて 0 になり、
-        ${base ** count}の位に 1 が繰り上がります。${increased ? `${digits.length}桁目が必要です。` : ''}</p>`;
+    const explanation = digits.length > previous.digits.length
+        ? `${previous.decimal} + 1 は ${decimal}の位に 1 が繰り上がり、${digits.length}桁が必要です。下位${count}桁だけを残すと <code>${digits.slice(1)}</code> です。`
+        : `${previous.decimal} に 1 を足すと、右から${count}桁がすべて 0 になり、${base ** count}の位に 1 が繰り上がります。`;
+    return `<p class="carry-reason" data-comparison>${explanation}</p>`;
 }
 
 class BaseConverter {

@@ -1,14 +1,75 @@
 // 2の補数学習アプリ
 
-function sumHint(guess, a, addend, sum) {
+function wordRange(bits, signed) {
+    const limit = 2 ** (signed ? bits - 1 : bits);
+    return { min: signed ? -limit : 0, max: limit - 1, mode: signed ? '符号付き' : '符号なし' };
+}
+
+function suggestFormat(a, b, bits, signed) {
+    // 入力した2数をどちらも保てる設定を、今の幅から順に探す。
+    for (let width = bits; width <= 16; width++) {
+        for (const withSign of [signed, !signed]) {
+            const { min, max, mode } = wordRange(width, withSign);
+            if (a >= min && a <= max && b >= min && b <= max) {
+                return `${mode}${width}ビットなら両方の値を入力できます。`;
+            }
+        }
+    }
+    return '16ビットでも両方を表せません。入力値を見直してください。';
+}
+
+function sumHint(guess, a, addend, sum, signed = true) {
     if (!guess) return '';
-    if (!/^[01]{8}$/.test(guess)) return '下位8ビットを半角の0と1で書こう。左の0も含めて8桁です。';
-    for (let i = 7; i >= 0; i--) {
+    const bits = sum.bits.length;
+    if (guess.length !== bits || !/^[01]+$/.test(guess)) {
+        return `下位${bits}ビットを半角の0と1で書こう。左の0も含めて${bits}桁です。`;
+    }
+    for (let i = bits - 1; i >= 0; i--) {
         if (guess[i] === sum.bits[i]) continue;
-        const position = i === 0 ? '符号ビット' : (2 ** (7 - i)) + 'の位';
-        return `右から${8 - i}桁目（${position}）を見直そう。${a[i]} + ${addend[i]} に右からの繰り上がり ${sum.incoming[i]} を足すと、この桁に残る数字は？`;
+        const position = signed && i === 0 ? '符号ビット' : (2 ** (bits - 1 - i)) + 'の位';
+        return `右から${bits - i}桁目（${position}）を見直そう。${a[i]} + ${addend[i]} に右からの繰り上がり ${sum.incoming[i]} を足すと、この桁に残る数字は？`;
     }
     return '';
+}
+
+function fillWidths(select) {
+    for (let bits = 1; bits <= 16; bits++) {
+        select.add(new Option(bits + 'ビット', bits, bits === 8, bits === 8));
+    }
+}
+
+function updateArithmeticFields() {
+    const bits = Number(document.getElementById('calc-width').value);
+    const signed = document.getElementById('calc-mode').value === 'signed';
+    const { min, max, mode } = wordRange(bits, signed);
+    for (const id of ['calc-a', 'calc-b']) {
+        const field = document.getElementById(id);
+        field.min = min;
+        field.max = max;
+    }
+    const task = signed && bits === 8 && document.getElementById('calc-op').value === 'add'
+        ? '127 + 1 と −1 + 1 を比べよう。' : '';
+    document.getElementById('calc-guide').textContent = `${task}${mode}${bits}ビットの範囲（${min} 〜 ${max}）に答えは収まる？`;
+    document.getElementById('guess-label').textContent = `下位${bits}ビットの予想`;
+    document.getElementById('sum-guess').placeholder = `0と1で${bits}桁（任意）`;
+    document.getElementById('carry-label').textContent = `${bits + 1}桁目への繰り上がり`;
+}
+
+// 同じ桁を見比べる。2の補数では、左端だけ重みの符号が変わる。
+function bitReadings(binary, signedValue) {
+    const high = 2 ** (binary.length - 1);
+    const rest = parseInt(binary.slice(1) || '0', 2);
+    const row = (name, weight, value) => `<tr>
+        <th scope="row">${name}</th>
+        <td>${binary[0]} × ${weight} + ${rest} = <strong>${value}₁₀</strong></td>
+    </tr>`;
+    return `<table class="bit-readings">
+        <caption><code>${binary}</code><span>（${binary.length}ビット）</span></caption>
+        <tbody>
+            ${row('符号付き', `(−${high})`, signedValue)}
+            ${row('符号なし', high, parseInt(binary, 2))}
+        </tbody>
+    </table>`;
 }
 
 class ComplementCalculator {
@@ -18,11 +79,12 @@ class ComplementCalculator {
 
     init() {
         const bitLength = document.getElementById('bit-length');
+        fillWidths(bitLength);
         const decimal = document.getElementById('decimal-input');
         const setRange = () => {
-            const limit = 2 ** (Number(bitLength.value) - 1);
-            decimal.min = String(-limit);
-            decimal.max = String(limit - 1);
+            const { min, max } = wordRange(Number(bitLength.value), true);
+            decimal.min = min;
+            decimal.max = max;
             decimal.labels[0].textContent = '10進数（' + decimal.min + ' ～ ' + decimal.max + '）';
         };
         bitLength.addEventListener('change', setRange);
@@ -42,6 +104,11 @@ class ComplementCalculator {
 
         // 加減算
         const calcBtn = document.getElementById('calc-complement-btn');
+        fillWidths(document.getElementById('calc-width'));
+        for (const id of ['calc-width', 'calc-mode', 'calc-op']) {
+            document.getElementById(id).addEventListener('input', updateArithmeticFields);
+        }
+        updateArithmeticFields();
         this.check = setupPrediction('calc-complement-result', 'sum-feedback', calcBtn, () => this.calculate(true));
         if (calcBtn) {
             calcBtn.addEventListener('click', () => this.calculate());
@@ -105,8 +172,7 @@ class ComplementCalculator {
         const decimal = readInteger('decimal-input');
         const bits = parseInt(document.getElementById('bit-length').value);
 
-        const min = -(Math.pow(2, bits - 1));
-        const max = Math.pow(2, bits - 1) - 1;
+        const { min, max } = wordRange(bits, true);
 
         if (isNaN(decimal)) {
             showInputError('complement-result', '整数を入力してください');
@@ -144,50 +210,63 @@ class ComplementCalculator {
         this.displayDecimalResult(binary, decimal);
     }
 
-    // 加減算
+    // 同じ筆算を、符号付きと符号なしで読み分ける。引き算でも元のBを読み取る。
+    calculateWord(a, b, subtract, bits, signed) {
+        const binaryA = this.decimalToComplement(a, bits);
+        const binaryB = this.decimalToComplement(b, bits);
+        const addend = subtract ? this.addOne(this.getOnesComplement(binaryB)) : binaryB;
+        const sum = this.addBinary(binaryA, addend, bits);
+        const interpret = withSign => {
+            const { min, max, mode } = wordRange(bits, withSign);
+            const read = word => withSign ? this.complementToDecimal(word) : parseInt(word, 2);
+            const left = read(binaryA);
+            const right = read(binaryB);
+            const result = subtract ? left - right : left + right;
+            const operand = right < 0 ? `(${right})` : right;
+            const expression = `${left} ${subtract ? '−' : '+'} ${operand} = ${result}`;
+            return { min, max, mode, expression, result, stored: read(sum.bits), overflow: result < min || result > max };
+        };
+        const current = interpret(signed);
+        // 2つの同じ幅の数の和・差は、符号なしの負の差を除き、1桁広げれば表せる。
+        const extended = current.overflow && (signed || current.result >= 0)
+            ? this.decimalToComplement(current.result, bits + 1) : null;
+        return { bits, signed, subtract, binaryA, binaryB, addend, sum, current, other: interpret(!signed), extended };
+    }
+
     calculate(reveal = false) {
         const a = readInteger('calc-a');
         const b = readInteger('calc-b');
-        const op = document.getElementById('calc-op').value;
-
+        const bits = Number(document.getElementById('calc-width').value);
+        const signed = document.getElementById('calc-mode').value === 'signed';
+        const subtract = document.getElementById('calc-op').value === 'sub';
+        const { min, max, mode } = wordRange(bits, signed);
         if (isNaN(a) || isNaN(b)) {
             showInputError('calc-complement-result', '整数を入力してください');
             return;
         }
-
-        const bits = 8;
-        const min = -128;
-        const max = 127;
-
         if (a < min || a > max || b < min || b > max) {
-            showInputError('calc-complement-result', `8ビットの範囲（-128 ～ 127）で入力してください`);
+            const field = a < min || a > max ? 'A' : 'B';
+            showInputError('calc-complement-result', `値${field} が${mode}${bits}ビットの範囲（${min} ～ ${max}）外です。${suggestFormat(a, b, bits, signed)}`);
             return;
         }
-
-        const binaryA = this.decimalToComplement(a, bits);
-        const binaryB = this.decimalToComplement(b, bits);
-
-        const subtract = op === 'sub';
-        const result = subtract ? a - b : a + b;
-        const addend = subtract ? this.addOne(this.getOnesComplement(binaryB)) : binaryB;
-        const sum = this.addBinary(binaryA, addend, bits);
-
-        const overflow = result < min || result > max;
+        const work = this.calculateWord(a, b, subtract, bits, signed);
+        const { sum, binaryA, addend, current } = work;
         const guess = document.getElementById('sum-guess').value.trim();
         const range = document.getElementById('overflow-guess').value;
-        const ninth = document.getElementById('carry-guess').value;
-        let hint = sumHint(guess, binaryA, addend, sum);
-        if (!hint && range && (range === 'yes') !== overflow) {
-            hint = '桁あふれを見直そう。10進数で計算した答えは、−128 〜 127 の範囲に入る？';
+        const carry = document.getElementById('carry-guess').value;
+        let hint = guess === work.extended
+            ? `${bits + 1}桁で求めた${subtract ? '差' : '和'}は合っています。右から下位${bits}ビットだけを残すとどうなる？`
+            : sumHint(guess, binaryA, addend, sum, signed);
+        if (!hint && range && (range === 'yes') !== current.overflow) {
+            hint = `桁あふれを見直そう。10進数で計算した答えは、${mode}${bits}ビットの範囲（${min} 〜 ${max}）に入る？`;
         }
-        if (!hint && ninth && Number(ninth) !== sum.carry) {
-            hint = `9桁目を見直そう。符号の桁で ${binaryA[0]} + ${addend[0]} に右からの繰り上がり ${sum.incoming[0]} を足すと、2 以上になる？`;
+        if (!hint && carry && Number(carry) !== sum.carry) {
+            hint = `${bits + 1}桁目を見直そう。左端で ${binaryA[0]} + ${addend[0]} に右からの繰り上がり ${sum.incoming[0]} を足すと、2 以上になる？`;
         }
-        if (!this.check(hint, reveal, 'どこを直した？ 右からの繰り上がりと8ビットの範囲を区別して説明しよう。')) return;
-        this.displayCalculationResult({ a, b, subtract, binaryA, binaryB, addend, sum, result, overflow });
+        if (!this.check(hint, reveal, `どこを直した？ 繰り上がりと${mode}${bits}ビットの範囲を区別して説明しよう。`)) return;
+        this.displayCalculationResult(work);
     }
 
-    // 2進数加算
     addBinary(a, b, bits) {
         let incoming = '';
         let result = '';
@@ -232,7 +311,7 @@ ${decimal}₁₀ = ${binary}₂
             stepsHtml = `
                 <div class="space-y-4">
                     <div class="step-card">
-                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ1: 絶対値を2進数に変換</h4>
+                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ1: 絶対値を符号なしの2進数で表す</h4>
                         <div class="code-block">
 ${positive}₁₀ = ${positiveBinary}₂
                         </div>
@@ -257,18 +336,7 @@ ${positiveBinary} → ${onesComp}
             `;
         }
 
-        const html = `
-            <div class="text-center mb-6">
-                <div class="text-3xl font-mono font-bold text-gray-900 dark:text-white mb-2">
-                    ${decimal}₁₀ = ${binary}₂
-                </div>
-                <p class="text-gray-600 dark:text-gray-400">
-                    ${bits}ビット2の補数表現
-                </p>
-            </div>
-            ${stepsHtml}
-        `;
-
+        const html = bitReadings(binary, decimal) + stepsHtml;
         document.getElementById('complement-result').innerHTML = html;
     }
 
@@ -283,7 +351,7 @@ ${positiveBinary} → ${onesComp}
             stepsHtml = `
                 <div class="step-card">
                     <p class="mb-3 text-gray-700 dark:text-gray-300">
-                        最上位ビットが <strong>0</strong> なので0以上の数です。そのまま2進数として変換します。
+                        最上位ビットが <strong>0</strong> なので、符号付きでも符号なしでも同じ値です。
                     </p>
                     <div class="code-block">
 ${binary}₂ = ${decimal}₁₀
@@ -299,8 +367,8 @@ ${binary}₂ = ${decimal}₁₀
             stepsHtml = `
                 <div class="space-y-4">
                     <div class="step-card">
-                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ1: 最上位ビットが1なので負の数</h4>
-                        <p class="text-gray-700 dark:text-gray-300">2の補数から元の値を求めます。</p>
+                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ1: 符号付きで読むと負の数</h4>
+                        <p class="text-gray-700 dark:text-gray-300">左端が1なので、2の補数から絶対値を求めます。</p>
                     </div>
 
                     <div class="step-card">
@@ -320,74 +388,69 @@ ${binary} → ${onesComp}
                     </div>
 
                     <div class="step-card">
-                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ4: 負の符号をつける</h4>
+                        <h4 class="font-bold mb-2 text-gray-900 dark:text-white">ステップ4: 絶対値を符号なしで読み、負の符号をつける</h4>
                         <div class="code-block">
 ${temp}₂ = ${positive}₁₀<br>
-負の数なので → -${positive} = ${decimal}
+元の値は −${positive} です。
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        const html = `
-            <div class="text-center mb-6">
-                <div class="text-3xl font-mono font-bold text-gray-900 dark:text-white mb-2">
-                    ${binary}₂ = ${decimal}₁₀
-                </div>
-                <p class="text-gray-600 dark:text-gray-400">
-                    ${binary.length}ビット2の補数表現
-                </p>
-            </div>
-            ${stepsHtml}
-        `;
-
+        const html = bitReadings(binary, decimal) + stepsHtml;
         document.getElementById('decimal-result').innerHTML = html;
     }
 
     // 計算結果表示
-    displayCalculationResult({ a, b, subtract, binaryA, binaryB, addend, sum, result, overflow }) {
+    displayCalculationResult({ bits, signed, subtract, binaryA, binaryB, addend, sum, current, other, extended }) {
         const display = document.getElementById('calc-complement-result');
-        const signed = this.complementToDecimal(sum.bits);
-        const lowSeven = parseInt(sum.bits.slice(1), 2);
-        const signWeight = sum.bits[0] === '1' ? -128 : 0;
-        const operand = b < 0 ? `(${b})` : b;
+        const { min, max, mode, expression, result, stored, overflow } = current;
+        const topWeight = signed ? min : 2 ** (bits - 1);
+        const lower = parseInt(sum.bits.slice(1) || '0', 2);
         const negation = subtract ? `
             <p class="mb-2"><strong>引く数を反転して 1 を加える</strong><br>
                 B の <code>${binaryB}</code> を反転すると <code>${this.getOnesComplement(binaryB)}</code>。
-                1 を加えた下位8ビットは <code>${addend}</code> です。
-                ${b === -128 ? '<span class="signed-term">−(−128)</span> は 128 となり、符号付き8ビットで表せないため、下位8ビットだけを加えます。' : ''}
+                1 を加えた下位${bits}ビットは <code>${addend}</code> です。
+                ${signed && this.complementToDecimal(binaryB) === min
+                    ? `−(${min}) は ${-min} で、符号付き${bits}ビットには収まりません。` : ''}
             </p>` : '';
-
+        let reason = `${result} は ${min} 〜 ${max} の範囲${overflow ? '外' : '内'}です。`;
+        if (extended) {
+            const why = signed ? `${result} を符号付きで表すには` : `${2 ** bits}の位に繰り上がるため、`;
+            reason += `<br>${why}<code class="exact-bits"><span>${extended[0]}</span>${extended.slice(1)}</code> の${bits + 1}桁が必要です。
+                下位${bits}桁だけを残すと <code>${sum.bits}</code>（${stored}）です。`;
+        } else if (overflow) {
+            reason += ` 符号なしでは桁数を増やしても負数を表せません。`;
+        }
         display.innerHTML = `
             <div class="signed-summary">
-                <div>数学上の計算結果<strong>${a} ${subtract ? '−' : '+'} ${operand} = ${result}</strong></div>
-                <div>符号付き8ビットの値<strong id="signed-result">${signed}</strong></div>
+                <div>数学上の計算結果<strong>${expression}</strong></div>
+                <div>${mode}${bits}ビットの値<strong id="${signed ? 'signed' : 'unsigned'}-result">${stored}</strong></div>
             </div>
             <p class="alert ${overflow ? 'alert-error' : 'alert-success'}">
-                <strong>桁あふれ・オーバーフロー${overflow ? 'あり' : 'なし'}</strong>　
-                数学上の答え ${result} は、表せる範囲（-128 ～ 127）の${overflow ? '外' : '中'}です。
+                <strong>桁あふれ・オーバーフロー${overflow ? 'あり' : 'なし'}</strong>　${reason}
             </p>
             <div class="signed-work">
-                <table class="signed-sum">
-                    <caption>8ビットの筆算（右から左へ）</caption>
+                <table class="signed-sum${signed ? ' with-sign' : ''}${bits > 10 ? ' wide-word' : ''}">
+                    <caption>${mode}${bits}ビットの筆算（右から左へ）</caption>
                     <tbody>
                         <tr class="carry-in"><th scope="row">右からの繰り上がり</th><td></td><td><code>${sum.incoming}</code></td></tr>
                         <tr><th scope="row">値 A</th><td></td><td><code>${binaryA}</code></td></tr>
-                        <tr><th scope="row">${subtract ? '−B の下位8桁' : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
-                        <tr><th scope="row">下位8ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
+                        <tr><th scope="row">${subtract ? `−B の下位${bits}桁` : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
+                        <tr><th scope="row">下位${bits}ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
                     </tbody>
                 </table>
                 <div>
                     ${negation}
-                    <p><strong>9桁目への繰り上がりは ${sum.carry}</strong><br>
-                        符号の桁は ${binaryA[0]} + ${addend[0]} + ${sum.incoming[0]}（右から）= ${sum.carry * 2 + Number(sum.bits[0])}。
-                        この桁に ${sum.bits[0]} を残し、9桁目は捨てます。</p>
-                    <p class="mt-2"><strong>符号ビットの重みは −128</strong><br>
-                        先頭が ${sum.bits[0]}、残り7ビットの値が ${lowSeven} なので、
-                        <strong class="signed-term">${signWeight} + ${lowSeven} = ${signed}</strong> です。</p>
+                    <p><strong>${bits + 1}桁目への繰り上がりは ${sum.carry}</strong><br>
+                        左端は ${binaryA[0]} + ${addend[0]} + ${sum.incoming[0]}（右から）= ${sum.carry * 2 + Number(sum.bits[0])}。
+                        この桁に ${sum.bits[0]} を残します。</p>
+                    <p class="mt-2"><strong>${signed ? '符号ビット' : '左端'}の重みは ${topWeight}</strong>　
+                        ${sum.bits[0]} × ${signed ? `(${topWeight})` : topWeight} + ${lower} = ${stored}</p>
                 </div>
-            </div>`;
+            </div>
+            <p class="other-reading">同じ A・B を<strong>${other.mode}</strong>で読むと ${other.expression}（${other.min} 〜 ${other.max} の範囲${other.overflow ? '外' : '内'}）。下位${bits}桁の値は ${other.stored} です。</p>`;
         display.classList.remove('hidden');
     }
 

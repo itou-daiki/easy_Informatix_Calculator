@@ -374,7 +374,7 @@ ${temp}₂ = ${positive}₁₀<br>
                     <tbody>
                         <tr class="carry-in"><th scope="row">右からの繰り上がり</th><td></td><td><code>${sum.incoming}</code></td></tr>
                         <tr><th scope="row">値 A</th><td></td><td><code>${binaryA}</code></td></tr>
-                        <tr><th scope="row">${subtract ? '−B の下位8ビット' : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
+                        <tr><th scope="row">${subtract ? '−B の下位8桁' : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
                         <tr><th scope="row">下位8ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
                     </tbody>
                 </table>

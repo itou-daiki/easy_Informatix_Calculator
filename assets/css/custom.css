@@ -313,7 +313,7 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
 }
 .base-equation sub { font-size: .65em; }
 .place-table caption, .division-table caption { text-align: left; font-size: 1.05rem; font-weight: bold; margin-block: .5rem .3rem; }
-.place-table :is(th, td), .division-table :is(th, td) { padding: .22rem .48rem; }
+.place-table :is(th, td), .division-table :is(th, td) { padding: .12rem .48rem; }
 .place-table th { width: 4rem; }
 .place-table td { font-family: ui-monospace, Menlo, monospace; }
 .place-table tr:last-child, .division-digit { color: var(--deep); font-weight: bold; font-size: 1.25rem; }

@@ -319,3 +319,38 @@ test('基数変換で桁が増えたときだけ、元の幅に残る部分と�
     await run(513);
     assert.doesNotMatch(await p.innerText('#step2-base'), /下位9桁/);
 });
+
+for (const script of ['main.js', 'complement.js']) {
+    test(script + ' の読み込み中に押した最後のタブが初期化後に開く', async t => {
+        const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        const url = new URL('complement.html', process.env.BASE_URL || 'http://127.0.0.1:19021/');
+        // クリックが届くまでスクリプトの応答を保留し、初期化より先にタップする。
+        let resume;
+        const gate = new Promise(resolve => { resume = resolve; });
+        t.after(async () => { resume(); await p.close(); });
+        await p.route('**/assets/js/' + script, async route => {
+            await gate;
+            await route.continue();
+        });
+        await p.addInitScript(() => {
+            window.tabClicks = [];
+            document.addEventListener('click', e => {
+                if (e.target.dataset.tab) window.tabClicks.push([e.target.dataset.tab, e.isTrusted, !!window.tabManager]);
+            }, true);
+        });
+        await p.goto(url.href, { waitUntil: 'commit' });
+        const tabs = script === 'main.js' ? ['calculator'] : ['converter', 'calculator'];
+        for (const name of tabs) await p.locator('[data-tab=' + name + ']').tap();
+        await p.waitForFunction(n => window.tabClicks.length >= n, tabs.length);
+        resume();
+        await p.waitForLoadState('domcontentloaded');
+        assert.deepEqual(await p.evaluate(() => window.tabClicks), tabs.map(name => [name, true, false]));
+        assert.equal(await p.getAttribute('[data-tab=calculator]', 'aria-pressed'), 'true');
+        assert.ok(await p.isVisible('#calc-mode'));
+        await p.press('#calc-b', 'Enter');
+        assert.equal(await p.innerText('#signed-result'), '-128');
+        await p.locator('[data-tab=quiz]').tap();
+        assert.ok(await p.isVisible('#answer-q1'));
+        assert.ok(await p.isHidden('#calc-mode'));
+    });
+}

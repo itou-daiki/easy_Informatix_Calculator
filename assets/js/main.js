@@ -71,7 +71,7 @@ class TabManager {
 
         tabButtons.forEach(button => {
             button.setAttribute('aria-pressed', String(button.classList.contains('tab-button-active')));
-            button.addEventListener('click', () => {
+            const activate = () => {
                 const tabName = button.getAttribute('data-tab');
 
                 // 同じグループのボタンを取得
@@ -102,7 +102,12 @@ class TabManager {
                         content.classList.add('hidden');
                     }
                 });
-            });
+            };
+            button.addEventListener('click', activate);
+            if (button.hasAttribute('data-initial-tab')) {
+                button.removeAttribute('data-initial-tab');
+                activate();
+            }
         });
     }
 }

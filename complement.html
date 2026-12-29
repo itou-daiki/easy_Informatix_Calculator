@@ -7,6 +7,21 @@
     <title>2の補数学習</title>
     <meta name="description" content="2の補数による負数の表現方法を学習。符号付き整数の仕組みを理解できます。">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <script>
+        // 教材の読み込み中に選んだ最後のタブを、初期化時に開く。
+        {
+            let selected;
+            const remember = event => {
+                const tab = event.target.closest('.lesson-tabs button[data-tab]');
+                if (tab) selected = tab;
+            };
+            document.addEventListener('click', remember);
+            document.addEventListener('DOMContentLoaded', () => {
+                document.removeEventListener('click', remember);
+                selected?.setAttribute('data-initial-tab', '');
+            }, { once: true });
+        }
+    </script>
 </head>
 
 <body>

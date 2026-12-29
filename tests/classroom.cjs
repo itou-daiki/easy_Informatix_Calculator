@@ -232,3 +232,25 @@ test('16/32/64ビットの丸めをブラウザのDataViewと照合する', asyn
   });
   assert.deepEqual(differences, []);
 });
+
+test('符号付きの桁あふれと、9桁目への繰り上がりを区別する', async t => {
+  const p = await lesson(t, 'complement', 'calculator');
+  for (const [a, op, b, value, bits, carry, overflow] of [
+    [127, 'add', 1, -128, '10000000', 0, true],
+    [-1, 'add', 1, 0, '00000000', 1, false],
+    [-128, 'sub', 1, 127, '01111111', 1, true],
+    [0, 'sub', -128, -128, '10000000', 0, true],
+    [-128, 'sub', -128, 0, '00000000', 1, false],
+  ]) {
+    await p.fill('#calc-a', String(a));
+    await p.selectOption('#calc-op', op);
+    await p.fill('#calc-b', String(b));
+    await p.press('#calc-b', 'Enter');
+    const text = await p.innerText('#calc-complement-result');
+    assert.doesNotMatch(text, /\$\{/);
+    assert.ok(text.includes('符号付き8ビットの値') && text.includes(bits));
+    assert.equal(await p.innerText('#signed-result'), String(value));
+    assert.ok(text.includes('9桁目への繰り上がりは ' + carry));
+    assert.ok(text.includes(overflow ? 'オーバーフローあり' : 'オーバーフローなし'));
+  }
+});

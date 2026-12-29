@@ -151,26 +151,15 @@ class ComplementCalculator {
         const binaryA = this.decimalToComplement(a, bits);
         const binaryB = this.decimalToComplement(b, bits);
 
-        let result;
-        let binaryResult;
+        const subtract = op === 'sub';
+        const result = subtract ? a - b : a + b;
+        const addend = subtract ? this.addOne(this.getOnesComplement(binaryB)) : binaryB;
+        const sum = this.addBinary(binaryA, addend, bits);
 
-        if (op === 'add') {
-            result = a + b;
-            // 2進数加算
-            binaryResult = this.addBinary(binaryA, binaryB, bits);
-        } else {
-            result = a - b;
-            // A - B = A + (-B)
-            const negB = this.decimalToComplement(-b, bits);
-            binaryResult = this.addBinary(binaryA, negB, bits);
-        }
-
-        // オーバーフローチェック
-        if (result < min || result > max) {
-            this.displayCalculationResult(a, b, op, binaryA, binaryB, binaryResult, result, true);
-        } else {
-            this.displayCalculationResult(a, b, op, binaryA, binaryB, binaryResult, result, false);
-        }
+        this.displayCalculationResult({
+            a, b, subtract, binaryA, binaryB, addend, sum, result,
+            overflow: result < min || result > max
+        });
     }
 
     // 2進数加算
@@ -186,7 +175,7 @@ class ComplementCalculator {
             carry = Math.floor(sum / 2);
         }
 
-        return result;
+        return { bits: result, carry };
     }
 
     // 2の補数変換結果表示
@@ -330,70 +319,47 @@ ${temp}₂ = ${positive}₁₀<br>
     }
 
     // 計算結果表示
-    displayCalculationResult(a, b, op, binaryA, binaryB, binaryResult, result, overflow) {
-        document.getElementById('calc-complement-result').classList.remove('hidden');
+    displayCalculationResult({ a, b, subtract, binaryA, binaryB, addend, sum, result, overflow }) {
+        const display = document.getElementById('calc-complement-result');
+        const signed = this.complementToDecimal(sum.bits);
+        const lowSeven = parseInt(sum.bits.slice(1), 2);
+        const signWeight = sum.bits[0] === '1' ? -128 : 0;
+        const operand = b < 0 ? `(${b})` : b;
+        const negation = subtract ? `
+            <p class="mb-2"><strong>引く数を反転して 1 を加える</strong><br>
+                B の <code>${binaryB}</code> を反転すると <code>${this.getOnesComplement(binaryB)}</code>。
+                1 を加えた下位8ビットは <code>${addend}</code> です。
+                ${b === -128 ? '<span class="signed-term">−(−128)</span> は 128 となり、符号付き8ビットで表せないため、下位8ビットだけを加えます。' : ''}
+            </p>` : '';
 
-        const opSymbol = op === 'add' ? '+' : '-';
-        const opName = op === 'add' ? '加算' : '減算';
-
-        let processHtml = '';
-        if (op === 'sub') {
-            const negB = this.decimalToComplement(-b, 8);
-            processHtml = `
-                <div class="step-card mb-4">
-                    <h4 class="font-bold mb-2 text-gray-900 dark:text-white">減算は加算に変換</h4>
-                    <p class="text-gray-700 dark:text-gray-300 mb-2">
-                        ${a} − (${b}) = ${a} + (${-b})
-                    </p>
-                    <div class="code-block">
-−(${b}) を下位8ビットで表した値: ${negB}
-${b === -128 ? '128 は符号付き8ビットの範囲外なので、下位8ビットだけを加えます。' : ''}
-                    </div>
-                </div>
-            `;
-        }
-
-        const html = `
-            <div class="space-y-4">
-                <div class="text-center mb-6">
-                    <div class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                        ${a} ${opSymbol} ${b} = ${result}
-                    </div>
-                    ${overflow ? '<p class="text-red-600 font-bold">オーバーフロー（8ビットでの値は ${this.complementToDecimal(binaryResult)}）</p>' : ''}
-                </div>
-
-                ${processHtml}
-
-                <div class="step-card">
-                    <h4 class="font-bold mb-3 text-gray-900 dark:text-white">2進数での${opName}</h4>
-                    <div class="code-block text-right">
-  ${binaryA} (${a})<br>
-+ ${op === 'sub' ? this.decimalToComplement(-b, 8) : binaryB} (${op === 'sub' ? -b : b})<br>
-= ${binaryResult}
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-4 text-center">
-                    <div class="p-4 bg-blue-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">値A</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${binaryA}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${a})</p>
-                    </div>
-                    <div class="p-4 bg-green-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">値B</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${binaryB}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${b})</p>
-                    </div>
-                    <div class="p-4 bg-yellow-50 dark:bg-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">結果</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${binaryResult}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${overflow ? 'オーバーフロー' : result})</p>
-                    </div>
-                </div>
+        display.innerHTML = `
+            <div class="signed-summary">
+                <div>数学上の計算結果<strong>${a} ${subtract ? '−' : '+'} ${operand} = ${result}</strong></div>
+                <div>符号付き8ビットの値<strong id="signed-result">${signed}</strong></div>
             </div>
-        `;
-
-        document.getElementById('calc-complement-result').innerHTML = html;
+            <p class="alert ${overflow ? 'alert-error' : 'alert-success'}">
+                <strong>オーバーフロー${overflow ? 'あり' : 'なし'}</strong>　
+                数学上の答え ${result} は、表せる範囲（-128 ～ 127）の${overflow ? '外' : '中'}です。
+            </p>
+            <div class="signed-work">
+                <table class="signed-sum">
+                    <caption>8ビットの筆算</caption>
+                    <tbody>
+                        <tr><th scope="row">値 A</th><td></td><td><code>${binaryA}</code></td></tr>
+                        <tr><th scope="row">${subtract ? '−B の下位8ビット' : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
+                        <tr><th scope="row">下位8ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
+                    </tbody>
+                </table>
+                <div>
+                    ${negation}
+                    <p><strong>9桁目への繰り上がりは ${sum.carry}</strong><br>
+                        下位8ビットだけを残します。繰り上がりの有無だけではオーバーフローを判定できません。</p>
+                    <p class="mt-2"><strong>符号ビットの重みは −128</strong><br>
+                        先頭が ${sum.bits[0]}、残り7ビットの値が ${lowSeven} なので、
+                        <strong class="signed-term">${signWeight} + ${lowSeven} = ${signed}</strong> です。</p>
+                </div>
+            </div>`;
+        display.classList.remove('hidden');
     }
 
     // 練習問題の初期化

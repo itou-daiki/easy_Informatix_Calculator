@@ -218,3 +218,44 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     .btn-primary, .btn-secondary { padding-inline: .75rem; }
     .card > .btn-primary { width: 100%; }
 }
+
+/* 符号付き8ビットの筆算。符号桁と下位7桁を区切り、縦の位を揃える。 */
+.signed-summary, .signed-work {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.signed-summary { background: var(--soft); text-align: center; }
+.signed-summary > div { padding: .8rem .4rem; font-weight: 700; }
+.signed-summary > div + div { background: var(--active); color: var(--deep); }
+.signed-summary strong { display: block; font-size: clamp(1.25rem, 2.3vw, 1.8rem); }
+.signed-term { white-space: nowrap; }
+.signed-work { align-items: start; gap: 1.5rem; margin-top: 1.25rem; }
+.signed-sum caption { font-weight: 700; text-align: left; margin-bottom: .5rem; }
+.signed-sum th { text-align: left; }
+.signed-sum :is(th, td) { border: 0; border-bottom: 1px solid var(--rule); padding: .45rem; }
+.signed-sum code {
+    display: inline-block;
+    font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+    letter-spacing: .15em;
+    white-space: nowrap;
+}
+.signed-sum code::first-letter {
+    color: var(--deep);
+    border-right: 2px solid var(--control);
+    margin-right: .2em;
+    font-weight: 700;
+}
+.signed-sum tr:last-child > * {
+    border-top: 2px solid var(--ink);
+    font-weight: 700;
+    background: var(--active);
+}
+@media (max-width: 850px) {
+    .signed-work { grid-template-columns: 1fr; gap: 1rem; }
+}
+@media (max-width: 560px) {
+    .signed-summary { grid-template-columns: 1fr; }
+    .signed-summary > div { padding: .3rem; }
+    .signed-summary strong { line-height: 1.4; }
+    .signed-sum :is(th, td) { padding-inline: .25rem; }
+}

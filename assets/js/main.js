@@ -283,6 +283,71 @@ window.TabManager = TabManager;
 window.NumberFormatter = NumberFormatter;
 window.NotificationManager = NotificationManager;
 
+// 解説は固定の問題文に対応するものだけを使い、入力文字列をHTMLに含めない。
+function showWorkedQuiz(elementId, correct, explanation, hint) {
+    const target = document.getElementById(elementId);
+    const feedback = document.createElement('div');
+    feedback.className = 'alert ' + (hint ? 'alert-warning' : 'alert-success');
+    const headline = document.createElement('strong');
+    headline.textContent = hint || '正解です！';
+    const detail = document.createElement('p');
+    detail.textContent = explanation;
+    feedback.append(headline);
+    if (hint) {
+        const solution = document.createElement('details');
+        const label = document.createElement('summary');
+        label.textContent = '解答と途中式を見る';
+        solution.append(label, detail, '解答　' + correct);
+        feedback.append(solution);
+    } else {
+        feedback.append(detail);
+    }
+    target.replaceChildren(feedback);
+}
+
+// 予想の訂正中は答えを伏せ、問題の数値や条件を変えたら前の予想も消す。
+function setupPrediction(outputId, feedbackId, submit, reveal) {
+    const feedback = document.getElementById(feedbackId);
+    let retry = false;
+    const guesses = [...submit.parentElement.querySelectorAll('input, select')];
+    function reset() {
+        clearResult(outputId);
+        feedback.hidden = true;
+        feedback.replaceChildren();
+    }
+    document.querySelectorAll('[data-output="' + outputId + '"]').forEach(field => {
+        field.addEventListener('input', () => {
+            reset();
+            retry = false;
+            guesses.forEach(guess => { guess.value = ''; });
+        });
+    });
+    guesses.forEach(guess => {
+        guess.addEventListener('input', reset);
+        guess.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                submit.click();
+            }
+        });
+    });
+    return (hint, showAnswer, explain) => {
+        reset();
+        if (!guesses.some(field => field.value.trim())) return true;
+        feedback.hidden = false;
+        feedback.className = 'alert ' + (hint ? 'alert-warning' : 'alert-success');
+        feedback.textContent = hint || '予想と一致しました。' + (retry ? explain : '途中式で理由を確かめよう。');
+        if (hint) retry = true;
+        if (!hint || showAnswer) return true;
+        const button = document.createElement('button');
+        button.className = 'btn-secondary';
+        button.textContent = '解答と途中式を見る';
+        button.onclick = reveal;
+        feedback.append(button);
+        return false;
+    };
+}
+
 // Keep a worked example on screen while trying another set of inputs.
 function mountCalculationNotes() {
     const ids = new Set(Array.from(document.querySelectorAll('[data-output]'), field => field.dataset.output));
@@ -290,6 +355,7 @@ function mountCalculationNotes() {
     for (const id of ids) {
         const result = document.getElementById(id);
         if (!result) continue;
+        const paired = result.hasAttribute('data-worked');
         const tools = document.createElement('div');
         const keep = document.createElement('button');
         keep.className = 'btn-secondary';
@@ -298,21 +364,28 @@ function mountCalculationNotes() {
         const memo = document.createElement('details');
         memo.hidden = true;
         const label = document.createElement('summary');
-        label.style.cursor = 'pointer';
         const value = document.createElement('div');
-        value.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;padding:.6em 0';
+        value.className = 'saved-work';
         const clear = document.createElement('button');
         clear.className = 'btn-secondary';
         clear.type = 'button';
         clear.textContent = '残した計算を消す';
         memo.append(label, value, clear);
-        tools.append(keep, memo);
-        tools.style.marginBlock = '1rem';
+        if (paired) {
+            result.parentElement.querySelector('.trial-actions').append(keep);
+            const pair = document.createElement('div');
+            pair.className = 'work-pair';
+            result.before(pair);
+            pair.append(result);
+        } else {
+            tools.append(keep);
+            tools.style.marginBlock = '1rem';
+        }
+        tools.append(memo);
         result.after(tools);
         const sync = () => {
             keep.hidden = result.classList.contains('hidden') || result.hidden || !result.textContent.trim();
-            keep.style.display = keep.hidden ? 'none' : '';
-            tools.hidden = keep.hidden && memo.hidden;
+            tools.hidden = (paired || keep.hidden) && memo.hidden;
         };
         keep.addEventListener('click', () => {
             if (!result.getClientRects().length) return;
@@ -322,9 +395,15 @@ function mountCalculationNotes() {
             const inputs = fields.filter(el=>!['radio','checkbox'].includes(el.type)||el.checked)
                 .map(el=>(el.labels?.[0]?.innerText.trim()||el.getAttribute('aria-label')||'入力')+'　'+
                     (el.selectedOptions?.[0]?.textContent||el.value));
-            label.textContent = '残した計算　'+inputs.join(' ／ ');
-            value.textContent = result.innerText.trim();
-            memo.hidden = false;
+            label.textContent = paired ? '残した計算' : '残した計算　'+inputs.join(' ／ ');
+            // 入れ替えのとき、前々回と比較した行を保存しないよう先に更新する。
+            result.dispatchEvent(new CustomEvent('noteschange', { detail: { ...result.dataset } }));
+            // 表や指数の書式を残し、現在の結果と同じIDや読み上げ領域を作らない。
+            const copy = result.cloneNode(true);
+            copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+            copy.querySelectorAll('[aria-live]').forEach(node => node.removeAttribute('aria-live'));
+            value.replaceChildren(...copy.childNodes);
+            tools.hidden = memo.hidden = false;
             memo.open = true;
             keep.textContent = '今回の計算に入れ替える';
         });
@@ -332,7 +411,9 @@ function mountCalculationNotes() {
             memo.hidden = true;
             label.textContent = value.textContent = '';
             keep.textContent = 'この計算を残して比べる';
+            result.dispatchEvent(new CustomEvent('noteschange'));
             sync();
+            if (!keep.hidden) keep.focus();
         };
         new MutationObserver(sync).observe(result,{attributes:true,attributeFilter:['class','hidden'],childList:true,subtree:true});
         sync();

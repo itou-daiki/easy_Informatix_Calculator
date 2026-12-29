@@ -260,13 +260,14 @@
         <!-- 基数変換体験タブ -->
         <div data-tab-content="converter" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">基数変換体験</h2>
+                <h2>基数変換体験</h2>
+                <p class="trial-guide">15 を2進数に変換して計算を残そう。次に 16 を入れると、どの桁が変わる？</p>
 
                 <!-- 入力セクション -->
-                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="base-fields grid md:grid-cols-3 gap-6 mb-4">
                     <div>
                         <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値</label>
-                        <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 123" value="123">
+                        <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 15" value="15">
                     </div>
                     <div>
                         <label for="from-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元の基数</label>
@@ -288,33 +289,17 @@
                     </div>
                 </div>
 
-                <button id="convert-base-btn" class="btn-primary mb-8">変換実行</button>
-
-                <!-- 結果表示 -->
-                <div id="conversion-result" aria-live="polite" class="hidden">
-                    <!-- 入力値の確認 -->
-                    <div class="step-card mb-6">
-                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">入力値</h3>
-                        <div id="input-display"></div>
-                    </div>
-
-                    <!-- ステップ1: 10進数への変換 -->
-                    <div class="step-card mb-6">
-                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ1: 10進数への変換</h3>
-                        <div id="step1-base"></div>
-                    </div>
-
-                    <!-- ステップ2: 目的の進数への変換 -->
-                    <div class="step-card mb-6">
-                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ2: 目的の進数への変換</h3>
-                        <div id="step2-base"></div>
-                    </div>
-
-                    <!-- 最終結果 -->
-                    <div class="step-card border-primary">
-                        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">最終結果</h3>
-                        <div id="final-base-result"></div>
-                    </div>
+                <div class="trial-actions">
+                    <label>変換先の予想（任意）
+                        <input id="base-guess" type="text" class="input-field font-mono" autocomplete="off" spellcheck="false" placeholder="2進数で入力">
+                    </label>
+                    <button id="convert-base-btn" class="btn-primary">変換実行</button>
+                </div>
+                <div id="base-feedback" role="status" hidden></div>
+                <div id="conversion-result" aria-live="polite" data-worked class="hidden">
+                    <div id="final-base-result" class="base-equation"></div>
+                    <div id="step1-base"></div>
+                    <div id="step2-base"></div>
                 </div>
             </div>
         </div>
@@ -338,7 +323,7 @@
                     <div class="step-card">
                         <h3 class="text-lg font-bold mb-3 text-gray-900 dark:text-white">問題2: 10進数→2進数</h3>
                         <p class="mb-3 text-gray-700 dark:text-gray-300"><strong>15₁₀ を2進数に変換すると？</strong></p>
-                        <input type="text" id="answer-q2" aria-label="問題2の解答" class="input-field mb-2" placeholder="答えを入力（例: 1111）">
+                        <input type="text" id="answer-q2" aria-label="問題2の解答" class="input-field mb-2" placeholder="半角の0と1で入力">
                         <button id="check-q2" class="btn-primary">答え合わせ</button>
                         <div id="result-q2" class="mt-3"></div>
                     </div>

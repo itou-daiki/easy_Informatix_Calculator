@@ -1,5 +1,16 @@
 // 2の補数学習アプリ
 
+function sumHint(guess, a, addend, sum) {
+    if (!guess) return '';
+    if (!/^[01]{8}$/.test(guess)) return '下位8ビットを半角の0と1で書こう。左の0も含めて8桁です。';
+    for (let i = 7; i >= 0; i--) {
+        if (guess[i] === sum.bits[i]) continue;
+        const position = i === 0 ? '符号ビット' : (2 ** (7 - i)) + 'の位';
+        return `右から${8 - i}桁目（${position}）を見直そう。${a[i]} + ${addend[i]} に右からの繰り上がり ${sum.incoming[i]} を足すと、この桁に残る数字は？`;
+    }
+    return '';
+}
+
 class ComplementCalculator {
     constructor() {
         this.init();
@@ -31,6 +42,7 @@ class ComplementCalculator {
 
         // 加減算
         const calcBtn = document.getElementById('calc-complement-btn');
+        this.check = setupPrediction('calc-complement-result', 'sum-feedback', calcBtn, () => this.calculate(true));
         if (calcBtn) {
             calcBtn.addEventListener('click', () => this.calculate());
         }
@@ -119,6 +131,10 @@ class ComplementCalculator {
             return;
         }
 
+        if (binary.length > 16) {
+            showInputError('decimal-result', '入力は16桁までです。ビット数を確かめてください。');
+            return;
+        }
         if (!/^[01]+$/.test(binary)) {
             showInputError('decimal-result', '0と1のみで入力してください');
             return;
@@ -129,7 +145,7 @@ class ComplementCalculator {
     }
 
     // 加減算
-    calculate() {
+    calculate(reveal = false) {
         const a = readInteger('calc-a');
         const b = readInteger('calc-b');
         const op = document.getElementById('calc-op').value;
@@ -156,18 +172,29 @@ class ComplementCalculator {
         const addend = subtract ? this.addOne(this.getOnesComplement(binaryB)) : binaryB;
         const sum = this.addBinary(binaryA, addend, bits);
 
-        this.displayCalculationResult({
-            a, b, subtract, binaryA, binaryB, addend, sum, result,
-            overflow: result < min || result > max
-        });
+        const overflow = result < min || result > max;
+        const guess = document.getElementById('sum-guess').value.trim();
+        const range = document.getElementById('overflow-guess').value;
+        const ninth = document.getElementById('carry-guess').value;
+        let hint = sumHint(guess, binaryA, addend, sum);
+        if (!hint && range && (range === 'yes') !== overflow) {
+            hint = '桁あふれを見直そう。10進数で計算した答えは、−128 〜 127 の範囲に入る？';
+        }
+        if (!hint && ninth && Number(ninth) !== sum.carry) {
+            hint = `9桁目を見直そう。符号の桁で ${binaryA[0]} + ${addend[0]} に右からの繰り上がり ${sum.incoming[0]} を足すと、2 以上になる？`;
+        }
+        if (!this.check(hint, reveal, 'どこを直した？ 右からの繰り上がりと8ビットの範囲を区別して説明しよう。')) return;
+        this.displayCalculationResult({ a, b, subtract, binaryA, binaryB, addend, sum, result, overflow });
     }
 
     // 2進数加算
     addBinary(a, b, bits) {
+        let incoming = '';
         let result = '';
         let carry = 0;
 
         for (let i = bits - 1; i >= 0; i--) {
+            incoming = carry + incoming;
             const bitA = parseInt(a[i]);
             const bitB = parseInt(b[i]);
             const sum = bitA + bitB + carry;
@@ -175,7 +202,7 @@ class ComplementCalculator {
             carry = Math.floor(sum / 2);
         }
 
-        return { bits: result, carry };
+        return { bits: result, carry, incoming };
     }
 
     // 2の補数変換結果表示
@@ -338,13 +365,14 @@ ${temp}₂ = ${positive}₁₀<br>
                 <div>符号付き8ビットの値<strong id="signed-result">${signed}</strong></div>
             </div>
             <p class="alert ${overflow ? 'alert-error' : 'alert-success'}">
-                <strong>オーバーフロー${overflow ? 'あり' : 'なし'}</strong>　
+                <strong>桁あふれ・オーバーフロー${overflow ? 'あり' : 'なし'}</strong>　
                 数学上の答え ${result} は、表せる範囲（-128 ～ 127）の${overflow ? '外' : '中'}です。
             </p>
             <div class="signed-work">
                 <table class="signed-sum">
-                    <caption>8ビットの筆算</caption>
+                    <caption>8ビットの筆算（右から左へ）</caption>
                     <tbody>
+                        <tr class="carry-in"><th scope="row">右からの繰り上がり</th><td></td><td><code>${sum.incoming}</code></td></tr>
                         <tr><th scope="row">値 A</th><td></td><td><code>${binaryA}</code></td></tr>
                         <tr><th scope="row">${subtract ? '−B の下位8ビット' : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
                         <tr><th scope="row">下位8ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
@@ -353,7 +381,8 @@ ${temp}₂ = ${positive}₁₀<br>
                 <div>
                     ${negation}
                     <p><strong>9桁目への繰り上がりは ${sum.carry}</strong><br>
-                        下位8ビットだけを残します。繰り上がりの有無だけではオーバーフローを判定できません。</p>
+                        符号の桁は ${binaryA[0]} + ${addend[0]} + ${sum.incoming[0]}（右から）= ${sum.carry * 2 + Number(sum.bits[0])}。
+                        この桁に ${sum.bits[0]} を残し、9桁目は捨てます。</p>
                     <p class="mt-2"><strong>符号ビットの重みは −128</strong><br>
                         先頭が ${sum.bits[0]}、残り7ビットの値が ${lowSeven} なので、
                         <strong class="signed-term">${signWeight} + ${lowSeven} = ${signed}</strong> です。</p>
@@ -409,20 +438,20 @@ ${temp}₂ = ${positive}₁₀<br>
         }
     }
 
-    // 練習問題の結果表示
     showQuizResult(elementId, answer, correct, explanation) {
-        const element = document.getElementById(elementId);
-        const isCorrect = answer === correct;
-
-        const html = `
-            <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
-                <p class="font-bold mb-2">${isCorrect ? '正解です！' : '不正解です'}</p>
-                <p class="text-sm">${explanation}</p>
-                ${!isCorrect ? `<p class="text-sm mt-2">正解: ${correct}</p>` : ''}
-            </div>
-        `;
-
-        element.innerHTML = html;
+        let hint = '';
+        if (elementId === 'result-q2') {
+            if (answer !== correct) hint = '左端の 1 の重みは −128。残り7桁の値を足そう。';
+        } else {
+            // 問1は7を反転して+1、問4は10に−15を加える。
+            const [a, b] = {
+                'result-q1': ['11111000', '00000001'],
+                'result-q3': ['00000101', '11111100'],
+                'result-q4': ['00001010', '11110001']
+            }[elementId];
+            hint = answer ? sumHint(answer, a, b, this.addBinary(a, b, 8)) : '0と1で8桁を書こう。';
+        }
+        showWorkedQuiz(elementId, correct, explanation, hint);
     }
 }
 

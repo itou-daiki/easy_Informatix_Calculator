@@ -259,3 +259,89 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     .signed-summary strong { line-height: 1.4; }
     .signed-sum :is(th, td) { padding-inline: .25rem; }
 }
+
+/* 予想・答え合わせと、残した計算 */
+.trial-guide { margin: .4rem 0 1.1rem; }
+.trial-actions {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.trial-actions label { font-size: .95rem; font-weight: bold; }
+.trial-actions .input-field {
+    display: block;
+    margin-top: .35rem;
+    font-size: 1rem;
+    font-weight: 400;
+    width: 12rem;
+}
+.trial-actions button { min-height: 46px; }
+.alert .btn-secondary { display: block; margin-top: .6rem; }
+.work-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.work-pair > * { min-width: 0; }
+.work-pair summary { color: var(--deep); font-weight: bold; padding-bottom: .45rem; }
+.saved-work { padding-block: .4rem 1rem; }
+.saved-work .verification { white-space: pre-line; }
+.work-pair details { border-top: 2px solid var(--control); padding-top: .5rem; }
+.carry-in { color: var(--deep); }
+.carry-in th { font-size: .9rem; }
+@media (min-width: 900px) {
+    .work-pair:has(> [data-worked]:not(.hidden) + div:not([hidden]) details[open]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+    .work-pair:has(details[open]:not([hidden])) .signed-work { grid-template-columns: 1fr; gap: .8rem; }
+    .work-pair details { border-top: none; padding-top: 0; }
+    .work-pair:has(details[open]:not([hidden])) > [data-worked]::before {
+        content: "今回の計算";
+        display: block;
+        color: var(--deep);
+        font-weight: bold;
+        padding-bottom: .85rem;
+    }
+}
+
+/* 右端を一の位にそろえ、割った順と読む順を対応させる */
+.base-equation {
+    padding-block: .35rem;
+    text-align: center;
+    background: var(--active);
+    color: var(--deep);
+    font: bold clamp(1.35rem, 2.4vw, 1.85rem)/1.5 ui-monospace, Menlo, monospace;
+}
+.base-equation sub { font-size: .65em; }
+.place-table caption, .division-table caption { text-align: left; font-size: 1.05rem; font-weight: bold; margin-block: .5rem .3rem; }
+.place-table :is(th, td), .division-table :is(th, td) { padding: .22rem .48rem; }
+.place-table th { width: 4rem; }
+.place-table td { font-family: ui-monospace, Menlo, monospace; }
+.place-table tr:last-child, .division-digit { color: var(--deep); font-weight: bold; font-size: 1.25rem; }
+.place-table tr:last-child td, .division-table tbody td:nth-child(2) { background: var(--active); }
+.place-table tr:last-child th { font-size: 1rem; }
+.place-check { margin-top: .4rem; font-size: 1.05rem; }
+.division-table + p { margin-block: .4rem; }
+.carry-reason { margin-top: .6rem; font-weight: bold; }
+@media (max-width: 600px) {
+    .trial-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .trial-actions label:first-child, .trial-actions button { grid-column: 1 / -1; }
+    .trial-actions .input-field { width: 100%; padding-inline: .4rem; }
+    .trial-actions label { font-size: .875rem; }
+    .place-table :is(th, td), .division-table :is(th, td) { padding-inline: .22rem; }
+    .place-table th { width: 3rem; }
+    .division-table td:first-child { width: 44%; }
+}
+summary { cursor: pointer; }
+.alert summary { padding-top: .55rem; color: var(--deep); }
+.float-input { display: flex; gap: .75rem; }
+.float-input .trial-actions { margin-bottom: 0; flex: none; }
+@media (max-width: 780px) {
+    .float-input { display: grid; }
+}
+@media (max-width: 767px) {
+    .base-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .base-fields > div:first-child { grid-column: 1 / -1; }
+    .sum-fields { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr); gap: .5rem; }
+    .sum-fields .input-field { padding-inline: .4rem; }
+    .sum-fields label span { display: none; }
+}

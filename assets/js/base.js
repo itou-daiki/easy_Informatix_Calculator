@@ -1,339 +1,136 @@
-// 基数変換学習アプリ
+// 余りの先頭が一の位。0でも一度割って、必ず一桁を表示する。
+function divisionSteps(value, base) {
+    const steps = [];
+    do {
+        const quotient = Math.floor(value / base);
+        const remainder = value % base;
+        steps.push({ dividend: value, quotient, remainder, digit: remainder.toString(base).toUpperCase() });
+        value = quotient;
+    } while (value);
+    return steps;
+}
+
+function digitHint(guess, expected, base, steps) {
+    if (!guess || guess === expected) return '';
+    const allowed = '0123456789ABCDEF'.slice(0, base);
+    if (guess.length > 64 || ![...guess].every(d => allowed.includes(d))) {
+        return `${base}進数の予想には半角の ${allowed} を64桁以内で使おう。`;
+    }
+    if (guess.replace(/^0+(?=.)/, '') === expected) return '';
+    const reversed = guess === [...expected].reverse().join('');
+    for (let i = 0; i < expected.length; i++) {
+        if ((guess.at(-1 - i) || '0') === expected.at(-1 - i)) continue;
+        const place = `右から${i + 1}桁目（${base ** i}の位）`;
+        const step = steps[i];
+        const question = base === 10 ? '各桁の重みを掛けて、足し直そう。'
+            : `${step.dividend} ÷ ${base} の余りは？${reversed ? ' 最初の余りは右端に書こう。' : ''}`;
+        return `${place}を見直そう。${question}`;
+    }
+    const position = guess.replace(/^0+/, '').length;
+    return `右から${position}桁目を見直そう。${base === 10 ? '重みの合計を超えていないかな？' : '商が 0 になったら割り算は終わりです。'}`;
+}
+
+function placeTable(digits, base, decimal, previous = null) {
+    const width = Math.max(digits.length, previous?.digits.length || 0);
+    const powers = Array.from({ length: width }, (_, i) => width - 1 - i);
+    const cells = fn => powers.map(i => `<td>${fn(i)}</td>`).join('');
+    const row = (label, number, attribute = '') => `<tr ${attribute}><th scope="row">${label}</th>
+        ${cells(i => number.at(-1 - i) ?? '–')}</tr>`;
+    const weight = i => BigInt(base) ** BigInt(i);
+    const terms = [...digits].map((digit, i) => `${parseInt(digit, base)}×${weight(digits.length - 1 - i)}`);
+    return `<div class="overflow-x-auto">
+        <table class="place-table">
+            <caption>${base}進数の各桁と重み</caption>
+            <tbody>
+                <tr><th scope="row">桁</th>${cells(i => `${base}<sup>${i}</sup>`)}</tr>
+                <tr><th scope="row">重み</th>${cells(weight)}</tr>
+                ${previous ? row('前', previous.digits, 'data-comparison') : ''}
+                ${row(previous ? '今回' : '値', digits)}
+            </tbody>
+        </table></div>
+        <p class="place-check">${terms.join(' + ')} = <strong>${decimal}</strong></p>`;
+}
+
+function divisionTable(steps, base) {
+    const rows = steps.map(({ dividend, quotient, remainder, digit }, i) => `
+        <tr><td>${dividend} ÷ ${base} = ${quotient}</td>
+            <td>${remainder > 9 ? remainder + ' → ' : ''}<strong class="division-digit">${digit}</strong></td>
+            <td>${base ** i}の位</td></tr>`).join('');
+    return `<table class="division-table">
+        <caption>余りは下から上へ読む ↑</caption>
+        <thead><tr><th>割り算</th><th>余り</th><th>書く位置</th></tr></thead>
+        <tbody>${rows}</tbody>
+    </table>
+    <p>最初の余りは右端の一の位。次の余りはその左に書きます。</p>`;
+}
+
+function carryReason(previous, digits, base, decimal) {
+    if (!previous || decimal !== Number(previous.decimal) + 1) return '';
+    let count = 0;
+    while (parseInt(previous.digits.at(-1 - count), base) === base - 1) count++;
+    if (!count) return '<p data-comparison>1 を足すと一の位だけが変わります。</p>';
+    const increased = digits.length > previous.digits.length;
+    return `<p class="carry-reason" data-comparison>${previous.decimal} に 1 を足すと、右から${count}桁がすべて 0 になり、
+        ${base ** count}の位に 1 が繰り上がります。${increased ? `${digits.length}桁目が必要です。` : ''}</p>`;
+}
 
 class BaseConverter {
     constructor() {
-        this.init();
-    }
-
-    init() {
-        // 変換ボタン
-        const convertBtn = document.getElementById('convert-base-btn');
-        if (convertBtn) {
-            convertBtn.addEventListener('click', () => this.convert());
-        }
-
-        // 練習問題
+        const button = document.getElementById('convert-base-btn');
+        this.guess = document.getElementById('base-guess');
+        this.output = document.getElementById('conversion-result');
+        this.check = setupPrediction(this.output.id, 'base-feedback', button, () => this.convert(true));
+        button.addEventListener('click', () => this.convert());
+        document.getElementById('to-base').addEventListener('input', event => {
+            this.guess.placeholder = event.target.value + '進数で入力';
+        });
+        this.output.addEventListener('noteschange', event => {
+            this.previous = event.detail;
+            if (!this.output.classList.contains('hidden')) this.displayTarget();
+        });
         this.initQuiz();
     }
 
-    // 基数変換実行
-    convert() {
-        const inputValue = document.getElementById('input-value').value.trim();
-        const fromBase = parseInt(document.getElementById('from-base').value);
-        const toBase = parseInt(document.getElementById('to-base').value);
-
-        if (!inputValue) {
-            showInputError('conversion-result', '変換する値を半角で入力してください。');
+    convert(reveal = false) {
+        const input = document.getElementById('input-value').value.trim().toUpperCase();
+        const from = Number(document.getElementById('from-base').value);
+        const to = Number(document.getElementById('to-base').value);
+        const allowed = '0123456789ABCDEF'.slice(0, from);
+        if (!input || ![...input].every(digit => allowed.includes(digit))) {
+            showInputError(this.output.id, `${from}進数は半角の ${allowed} を使ってください。`);
+            return;
+        }
+        const decimal = parseInt(input, from);
+        if (!Number.isSafeInteger(decimal) || input.length > 64) {
+            showInputError(this.output.id, '64桁以内で、10進数で 0 〜 9,007,199,254,740,991 の値を入力してください。');
             return;
         }
 
-        // 入力値の妥当性チェック
-        if (!this.isValidNumber(inputValue, fromBase)) {
-            showInputError('conversion-result', fromBase + '進数は半角の ' + '0123456789ABCDEF'.slice(0, fromBase) + ' を使ってください。');
-            return;
-        }
-
-        // 変換実行
-        const decimalValue = this.toDecimal(inputValue, fromBase);
-        if (!Number.isSafeInteger(decimalValue) || inputValue.length > 64) {
-            showInputError('conversion-result', '64桁以内で、10進数で 0 〜 9,007,199,254,740,991 の値を入力してください。');
-            return;
-        }
-        const result = this.fromDecimal(decimalValue, toBase);
-
-        // 結果表示
-        this.displayResult(inputValue, fromBase, toBase, decimalValue, result);
+        const digits = decimal.toString(to).toUpperCase();
+        const guess = this.guess.value.trim().toUpperCase();
+        const hint = digitHint(guess, digits, to, divisionSteps(decimal, to));
+        const explain = to === 10 ? 'どの桁の重みを使って直したか説明しよう。'
+            : 'どの桁を直した？ その桁の割り算と余りを使って説明しよう。';
+        if (!this.check(hint, reveal, explain)) return;
+        Object.assign(this.output.dataset, { decimal, digits, to });
+        document.getElementById('final-base-result').innerHTML = `${input}<sub>${from}</sub> = ${digits}<sub>${to}</sub>`;
+        document.getElementById('step1-base').innerHTML = from === 10 ? '' : placeTable(input, from, decimal);
+        this.displayTarget();
+        this.output.classList.remove('hidden');
     }
 
-    // 有効な数値かチェック
-    isValidNumber(value, base) {
-        const validChars = '0123456789ABCDEF'.substring(0, base);
-        return value.toUpperCase().split('').every(char => validChars.includes(char));
-    }
-
-    // n進数を10進数に変換
-    toDecimal(value, base) {
-        return parseInt(value, base);
-    }
-
-    // 10進数をn進数に変換
-    fromDecimal(decimal, base) {
-        if (decimal === 0) return '0';
-        return decimal.toString(base).toUpperCase();
-    }
-
-    // 結果表示
-    displayResult(inputValue, fromBase, toBase, decimalValue, result) {
-        document.getElementById('conversion-result').classList.remove('hidden');
-
-        // 入力値表示
-        this.displayInput(inputValue, fromBase);
-
-        // ステップ1: 10進数への変換
-        this.displayStep1(inputValue, fromBase, decimalValue);
-
-        // ステップ2: 目的の進数への変換
-        this.displayStep2(decimalValue, toBase, result);
-
-        // 最終結果
-        this.displayFinalResult(inputValue, fromBase, result, toBase);
-    }
-
-    // 入力値表示
-    displayInput(value, base) {
-        const html = `
-            <div class="base-box">
-                ${value} (${base}進数)
-            </div>
-        `;
-        document.getElementById('input-display').innerHTML = html;
-    }
-
-    // ステップ1: 10進数への変換表示
-    displayStep1(value, base, decimal) {
-        let html = '';
-
+    displayTarget() {
+        const { digits, to, decimal } = this.output.dataset;
+        const base = Number(to);
+        const previous = this.previous?.to === to && this.previous.decimal !== decimal ? this.previous : null;
+        const target = document.getElementById('step2-base');
         if (base === 10) {
-            html = `
-                <p class="text-gray-700 dark:text-gray-300 mb-4">すでに10進数です。</p>
-                <div class="base-box">${decimal}₁₀</div>
-            `;
-        } else {
-            // 位取り記数法による計算過程
-            const digits = value.toUpperCase().split('');
-
-            // 位取り表を作成
-            html = `
-                <p class="text-gray-700 dark:text-gray-300 mb-4">
-                    <strong>位取り記数法</strong>を使って各桁の値を計算します：
-                </p>
-
-                <!-- 位取り表 -->
-                <div class="overflow-x-auto mb-6">
-                    <table class="w-full border-collapse">
-                        <thead>
-                            <tr>
-                                <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">桁</th>
-                                ${digits.map((_, i) => `
-                                    <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
-                                        ${base}<sup>${digits.length - 1 - i}</sup>
-                                    </th>
-                                `).join('')}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">重み</td>
-                                ${digits.map((_, i) => {
-                                    const position = digits.length - 1 - i;
-                                    const weight = Math.pow(base, position);
-                                    return `
-                                        <td class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
-                                            ${weight}
-                                        </td>
-                                    `;
-                                }).join('')}
-                            </tr>
-                            <tr>
-                                <td class="p-2 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">値</td>
-                                ${digits.map((digit, i) => `
-                                    <td class="p-2 text-center border border-gray-300 dark:border-gray-600">
-                                        <div class="digit-box">${digit}</div>
-                                    </td>
-                                `).join('')}
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- 計算式 -->
-                <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg mb-4">
-                    <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">計算式：</p>
-                    <p class="text-gray-700 dark:text-gray-300 font-mono text-lg">
-                        ${digits.map((digit, i) => {
-                            const digitValue = parseInt(digit, base);
-                            const position = digits.length - 1 - i;
-                            const weight = Math.pow(base, position);
-                            return `${digit}×${weight}`;
-                        }).join(' + ')}
-                    </p>
-                    <p class="text-gray-700 dark:text-gray-300 font-mono text-lg mt-2">
-                        = ${digits.map((digit, i) => {
-                            const digitValue = parseInt(digit, base);
-                            const position = digits.length - 1 - i;
-                            const weight = Math.pow(base, position);
-                            return digitValue * weight;
-                        }).join(' + ')}
-                    </p>
-                    <p class="text-gray-700 dark:text-gray-300 font-mono text-lg mt-2">
-                        = <strong class="text-primary text-2xl">${decimal}</strong>
-                    </p>
-                </div>
-
-                <div class="base-box">${decimal}₁₀</div>
-            `;
+            target.innerHTML = '';
+            return;
         }
-
-        document.getElementById('step1-base').innerHTML = html;
-    }
-
-    // ステップ2: 目的の進数への変換表示
-    displayStep2(decimal, base, result) {
-        let html = '';
-
-        if (base === 10) {
-            html = `
-                <p class="text-gray-700 dark:text-gray-300 mb-4">すでに10進数なので変換不要です。</p>
-                <div class="base-box">${decimal}₁₀</div>
-            `;
-        } else {
-            // ステップ2-1: 位取り記数法
-            html = `
-                <div class="mb-8">
-                    <h4 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-4 pb-2 border-b-2 border-primary">
-                        ステップ2-1: 位取り記数法による変換
-                    </h4>
-
-                    <p class="text-gray-700 dark:text-gray-300 mb-4">
-                        ${decimal}₁₀ を ${base}進数で表すと <strong class="text-primary text-xl">${result}</strong> になります。
-                    </p>
-
-                    <!-- 位取り表 -->
-                    <div class="overflow-x-auto mb-4">
-                        <table class="w-full border-collapse">
-                            <thead>
-                                <tr>
-                                    <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">桁</th>
-                                    ${result.split('').map((_, i) => `
-                                        <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
-                                            ${base}<sup>${result.length - 1 - i}</sup>
-                                        </th>
-                                    `).join('')}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="p-2 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">重み</td>
-                                    ${result.split('').map((_, i) => {
-                                        const position = result.length - 1 - i;
-                                        const weight = Math.pow(base, position);
-                                        return `
-                                            <td class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 font-mono font-bold">
-                                                ${weight}
-                                            </td>
-                                        `;
-                                    }).join('')}
-                                </tr>
-                                <tr>
-                                    <td class="p-2 text-center font-semibold text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">値</td>
-                                    ${result.split('').map(digit => `
-                                        <td class="p-2 text-center border border-gray-300 dark:border-gray-600">
-                                            <div class="digit-box">${digit}</div>
-                                        </td>
-                                    `).join('')}
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- 検算 -->
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">検算：</p>
-                        <p class="text-gray-700 dark:text-gray-300 font-mono">
-                            ${result.split('').map((digit, i) => {
-                                const position = result.length - 1 - i;
-                                const weight = Math.pow(base, position);
-                                return `${digit}×${weight}`;
-                            }).join(' + ')}
-                        </p>
-                        <p class="text-gray-700 dark:text-gray-300 font-mono mt-2">
-                            = ${result.split('').map((digit, i) => {
-                                const position = result.length - 1 - i;
-                                const weight = Math.pow(base, position);
-                                const digitValue = parseInt(digit, base);
-                                return digitValue * weight;
-                            }).join(' + ')}
-                        </p>
-                        <p class="text-gray-700 dark:text-gray-300 font-mono mt-2">
-                            = <strong class="text-primary text-xl">${decimal}</strong>₁₀
-                        </p>
-                    </div>
-                </div>
-
-                <!-- ステップ2-2: 別解（割り算法） -->
-                <div class="mb-6">
-                    <h4 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-4 pb-2 border-b-2 border-secondary">
-                        ステップ2-2: 別解（割り算による変換）
-                    </h4>
-
-                    <p class="text-gray-700 dark:text-gray-300 mb-4">
-                        10進数を${base}で<strong>割り算</strong>を繰り返し、余りを逆順に並べる方法もあります：
-                    </p>
-            `;
-
-            // 割り算による変換過程
-            let steps = [];
-            let current = decimal;
-
-            if (current === 0) {
-                steps.push({ dividend: 0, quotient: 0, remainder: 0, remainderChar: '0' });
-            } else {
-                while (current > 0) {
-                    const quotient = Math.floor(current / base);
-                    const remainder = current % base;
-                    const remainderChar = remainder < 10 ? remainder.toString() : String.fromCharCode(65 + remainder - 10);
-                    steps.push({
-                        dividend: current,
-                        quotient: quotient,
-                        remainder: remainder,
-                        remainderChar: remainderChar
-                    });
-                    current = quotient;
-                }
-            }
-
-            html += `
-                    <div class="space-y-2 mb-4">
-                        ${steps.map((step, i) => `
-                            <div class="calculation-step">
-                                <span class="text-gray-700 dark:text-gray-300 font-mono">
-                                    ${step.dividend} ÷ ${base} = ${step.quotient} 余り
-                                    <span class="inline-block px-2 py-1 bg-secondary text-white rounded font-bold">${step.remainderChar}</span>
-                                </span>
-                            </div>
-                        `).join('')}
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg mb-4">
-                        <p class="text-gray-700 dark:text-gray-300 font-semibold mb-2">余りを<strong>下から上</strong>に読みます：</p>
-                        <div class="flex items-center space-x-2 flex-wrap">
-                            ${steps.reverse().map(s => `<div class="digit-box">${s.remainderChar}</div>`).join('')}
-                        </div>
-                        <p class="text-gray-700 dark:text-gray-300 mt-3">
-                            → 結果: <strong class="text-secondary text-xl">${result}</strong> (${base}進数)
-                        </p>
-                    </div>
-                </div>
-
-                <div class="base-box">${result} (${base}進数)</div>
-            `;
-        }
-
-        document.getElementById('step2-base').innerHTML = html;
-    }
-
-    // 最終結果表示
-    displayFinalResult(input, fromBase, result, toBase) {
-        const html = `
-            <div class="text-center">
-                <div class="text-2xl font-bold text-gray-700 dark:text-gray-300 mb-4">
-                    ${input}<sub>${fromBase}</sub> = ${result}<sub>${toBase}</sub>
-                </div>
-                <p class="text-gray-600 dark:text-gray-400">
-                    ${fromBase}進数の「${input}」は、${toBase}進数で「${result}」です
-                </p>
-            </div>
-        `;
-        document.getElementById('final-base-result').innerHTML = html;
+        target.innerHTML = carryReason(previous, digits, base, Number(decimal))
+            + placeTable(digits, base, decimal, previous)
+            + divisionTable(divisionSteps(Number(decimal), base), base);
     }
 
     // 練習問題の初期化
@@ -372,20 +169,16 @@ class BaseConverter {
         }
     }
 
-    // 練習問題の結果表示
     showQuizResult(elementId, answer, correct, explanation) {
-        const element = document.getElementById(elementId);
-        const isCorrect = answer === correct;
-
-        const html = `
-            <div class="alert ${isCorrect ? 'alert-success' : 'alert-warning'}">
-                <p class="font-bold mb-2">${isCorrect ? '正解です！' : '不正解です'}</p>
-                <p class="text-sm">${explanation}</p>
-                ${!isCorrect ? `<p class="text-sm mt-2">正解: ${correct}</p>` : ''}
-            </div>
-        `;
-
-        element.innerHTML = html;
+        let hint = '';
+        if (elementId === 'result-q2') {
+            hint = answer ? digitHint(answer, correct, 2, divisionSteps(15, 2)) : '半角の0と1で書こう。';
+        } else if (answer !== correct) {
+            hint = elementId === 'result-q1'
+                ? '右から 1、2、4、8 の位です。1 がある位の重みだけを足そう。'
+                : '16の位と一の位に分けよう。A は10進数のいくつ？';
+        }
+        showWorkedQuiz(elementId, correct, explanation, hint);
     }
 }
 

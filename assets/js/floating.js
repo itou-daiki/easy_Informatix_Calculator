@@ -93,9 +93,12 @@ class FloatingPointConverter {
                 '絶対値を正規化すると ' + binary + ' × 2^(' + power + ') です。'],
             ['仮数を丸める', '仮数部は ' + spec.mantissaBits + ' ビットです。' +
                 (exact ? 'この値はそのまま表せます。' :
-                    '最も近い値に丸め、ちょうど中間なら末尾が 0 の値を選びます。' +
+                    (result.tie
+                        ? `ちょうど中間です。残す部分の末尾が ${result.lastBit} なので、末尾を 0 にするために`
+                        : `切り捨てる部分は、この桁の重みの半分より${rounded ? '大きい' : '小さい'}ので、`) +
                     (rounded ? '最後の桁に 1 を加えます。' : '残りの桁を切り捨てます。')) +
-                (carry ? '桁上がりして指数が 1 増えます。' : '')],
+                (carry ? '桁上がりして指数が 1 増えます。' : '') +
+                (result.toNormal ? '丸めによって絶対値が最小の正規化数になります。' : '')],
             ['指数部と仮数部を求める', zero ?
                 (power === null ? 'ゼロは符号部を除く全ビットが 0 です。' : 'この精度ではゼロに丸められます。') :
                 subnormal ? '非正規化数です。指数部はすべて 0 で、0.' + f + ' × 2^(' + (1 - spec.bias) + ') と読みます。' :
@@ -160,7 +163,10 @@ function encodeFloat(input, binaryInput, spec) {
     const denominator = d << BigInt(Math.max(offset, 0));
     let stored = numerator / denominator;
     const remainder = numerator % denominator;
-    const rounded = 2n * remainder > denominator || (2n * remainder === denominator && stored % 2n === 1n);
+    const tie = 2n * remainder === denominator;
+    const lastBit = Number(stored % 2n);
+    const rounded = 2n * remainder > denominator || (tie && lastBit === 1);
+    const toNormal = rounded && stored === unit - 1n;
     if (rounded) stored++;
     const carry = stored === 2n * unit;
     if (carry) { stored = unit; offset++; }
@@ -173,9 +179,11 @@ function encodeFloat(input, binaryInput, spec) {
     const divisor = 1n << BigInt(Math.max(-offset, 0));
     const delta = decoded * d - n * divisor;
     const prefix = sign ? '-' : '';
+    // 展開表示では整数部の途中に省略記号を置かない。小数点の右も1桁以上残す。
+    const limit = Math.max(mantissaBits + 3, power !== null && power <= 64 ? power + 1 : 0);
     return {
-        sign, exponent, fraction, power, rounded, carry, exact: remainder === 0n,
-        binary: power === null ? '0' : normalizedDigits(n, d, power, mantissaBits + 3),
+        sign, exponent, fraction, power, rounded, carry, tie, lastBit, toNormal, exact: remainder === 0n,
+        binary: power === null ? '0' : normalizedDigits(n, d, power, limit),
         source: prefix + decimalDigits(n, d),
         value: prefix + decimalDigits(decoded, divisor),
         error: decimalDigits(delta < 0n ? -delta : delta, d * divisor)

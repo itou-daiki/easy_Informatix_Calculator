@@ -191,18 +191,20 @@
                 <!-- 入力 -->
                 <div class="mb-6">
                     <label for="fp-input" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">数値を入力</label>
-                    <div class="flex gap-3">
+                    <div class="float-input">
                         <input type="text" id="fp-input" data-output="conversion-results" data-submit="convert-btn" class="input-field flex-1"
                             placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
-                        <button id="convert-btn" class="btn-primary px-8">変換実行</button>
+                        <div class="trial-actions">
+                            <button id="convert-btn" class="btn-primary px-8">変換実行</button>
+                        </div>
                     </div>
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        正の数・負の数どちらも入力できます
+                        半精度で 1.00048828125 と 1.00146484375 を比べよう。どちらも隣り合う値のちょうど中間です。
                     </p>
                 </div>
 
                 <!-- 結果表示エリア -->
-                <div id="conversion-results" aria-live="polite" class="hidden">
+                <div id="conversion-results" data-worked aria-live="polite" class="hidden">
                     <!-- 2進数情報 -->
                     <div id="binary-info" class="hidden"></div>
 
@@ -218,7 +220,7 @@
                     <!-- 検証 -->
                     <div>
                         <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">検証</h3>
-                        <div id="verification"></div>
+                        <div id="verification" class="verification"></div>
                     </div>
                 </div>
             </div>

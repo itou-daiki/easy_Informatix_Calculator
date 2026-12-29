@@ -1,0 +1,125 @@
+// ブラウザの初期化を省き、教材で使う計算を別の表現・計算方法と照合する。
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
+
+function load(name, exports) {
+    const code = readFileSync(join(__dirname, '../assets/js', name + '.js'), 'utf8');
+    return runInNewContext(code + '\n;(' + exports + ')', { document: { addEventListener() {} } });
+}
+
+test('基数ごとの余りを右端から並べると整数表記と一致し、各行の商と余りで元に戻る', () => {
+    const stepsFor = load('base', 'divisionSteps');
+    const values = new Set(Array.from({ length: 4096 }, (_, value) => value));
+    for (let power = 12; power <= 53; power++) {
+        for (const delta of [-1, 0, 1]) {
+            const value = 2 ** power + delta;
+            if (Number.isSafeInteger(value)) values.add(value);
+        }
+    }
+    for (const base of [2, 8, 16]) {
+        for (const value of values) {
+            const steps = stepsFor(value, base);
+            const expected = BigInt(value).toString(base).toUpperCase();
+            assert.equal(steps.length, expected.length);
+            let current = value;
+            for (const [i, row] of steps.entries()) {
+                assert.equal(row.dividend, current);
+                assert.equal(row.digit, expected.at(-1 - i));
+                assert.equal(row.remainder, parseInt(row.digit, base));
+                assert.equal(BigInt(row.quotient) * BigInt(base) + BigInt(row.remainder), BigInt(current));
+                current = row.quotient;
+            }
+            assert.equal(current, 0);
+        }
+    }
+});
+
+const signed = load('complement', 'Object.create(ComplementCalculator.prototype)');
+
+test('1〜16桁の全ビット列を符号拡張した値と照合し、同じ幅で戻せる', () => {
+    for (let width = 1; width <= 16; width++) {
+        for (let raw = 0; raw < 2 ** width; raw++) {
+            const bits = raw.toString(2).padStart(width, '0');
+            const expected = Number(BigInt.asIntN(width, BigInt(raw)));
+            assert.equal(signed.complementToDecimal(bits), expected);
+            assert.equal(signed.decimalToComplement(expected, width), bits);
+        }
+    }
+});
+
+test('全8ビットの和と差で下位8桁・符号・各桁への繰り上がりを検算する', () => {
+    for (let a = -128; a < 128; a++) {
+        for (let b = -128; b < 128; b++) {
+            const left = signed.decimalToComplement(a, 8);
+            const right = signed.decimalToComplement(b, 8);
+            for (const sub of [false, true]) {
+                const operand = sub ? signed.addOne(signed.getOnesComplement(right)) : right;
+                const sum = signed.addBinary(left, operand, 8);
+                const exact = sub ? a - b : a + b;
+                const stored = Int8Array.of(exact)[0];
+                assert.equal(signed.complementToDecimal(sum.bits), stored);
+                assert.equal(sum.bits, Uint8Array.of(exact)[0].toString(2).padStart(8, '0'));
+                const [x, y] = Uint8Array.of(a, sub ? -b : b);
+                assert.equal(sum.carry, Number(x + y > 255));
+                for (let i = 0; i < 8; i++) {
+                    const modulus = 2 ** i;
+                    const carry = (x % modulus) + (y % modulus) >= modulus;
+                    assert.equal(sum.incoming[7 - i], carry ? '1' : '0');
+                }
+            }
+        }
+    }
+});
+
+const { encodeFloat, formats } = load('floating',
+    '{ encodeFloat, formats: Object.create(FloatingPointConverter.prototype) }');
+
+function bitsFor(input, width) {
+    const spec = formats.getFormatSpec(width);
+    const result = encodeFloat(input, false, spec);
+    return String(result.sign) + result.exponent.toString(2).padStart(spec.exponentBits, '0')
+        + result.fraction.toString(2).padStart(spec.mantissaBits, '0');
+}
+
+// k / 2^n を十進文字列に正確に展開する。Numberを経由した二重丸めを避ける。
+function dyadic(k, n) {
+    const digits = (k * 5n ** BigInt(n)).toString().padStart(n + 1, '0');
+    return digits.slice(0, -n) + '.' + digits.slice(-n);
+}
+
+for (const [width, precision, tiny] of [[16,10,24], [32,23,149], [64,52,1074]]) {
+    test(width + 'ビットの正負ゼロ・非正規化・最小正規化・1と2の境界で偶数側に丸める', () => {
+        const one = 1n << BigInt(precision);
+        const exponent = (1n << BigInt(width - precision - 2)) - 1n;
+        // 隣り合う正数の中点を挟む3点。整数で表したビット列の偶奇で期待値を決める。
+        for (const [k, power, lower] of [
+            [0n, tiny, 0n], [1n, tiny, 1n], [one - 1n, tiny, one - 1n],
+            [one, precision, exponent * one], [one + 1n, precision, exponent * one + 1n],
+            [2n * one - 1n, precision, (exponent + 1n) * one - 1n]
+        ]) {
+            for (const sign of ['', '-']) {
+                for (const offset of [1n, 2n, 3n]) {
+                    const input = sign + dyadic(4n * k + offset, power + 2);
+                    const nearest = offset === 2n ? lower + lower % 2n : lower + offset / 3n;
+                    const expected = (sign ? '1' : '0') + nearest.toString(2).padStart(width - 1, '0');
+                    assert.equal(bitsFor(input, width), expected);
+                }
+            }
+        }
+        const max = ((2n * one - 1n) << (exponent - BigInt(precision)));
+        const threshold = max + (1n << (exponent - BigInt(precision) - 1n));
+        const last = '0' + '1'.repeat(width - precision - 2) + '0' + '1'.repeat(precision);
+        assert.equal(bitsFor(String(max), width), last);
+        assert.equal(bitsFor(String(threshold - 1n), width), last);
+        assert.throws(() => bitsFor(String(threshold), width), /有限/);
+        assert.equal(bitsFor('-0', width), '1' + '0'.repeat(width - 1));
+    });
+}
+
+test('半精度の中点のわずか上を倍精度に先に丸めない', () => {
+    assert.equal(bitsFor('1.0004882812500000000000001', 16), '0011110000000001');
+    assert.equal(bitsFor('1.0004882812499999999999999', 16), '0011110000000000');
+});

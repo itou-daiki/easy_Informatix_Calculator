@@ -7,6 +7,7 @@
     <title>浮動小数点数学習</title>
     <meta name="description" content="IEEE 754標準の浮動小数点数を学習。16bit/32bit/64bitの変換をステップバイステップで理解できます。">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <script src="assets/js/initial-tab.js"></script>
 </head>
 
 <body>
@@ -117,21 +118,21 @@
                     <div class="step-card">
                         <h4 class="font-bold text-gray-900 dark:text-white mb-2">符号部</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300">
-                            0 = 正の数<br>
-                            1 = 負の数
+                            0 = 正の符号（+0を含む）<br>
+                            1 = 負の符号（−0を含む）
                         </p>
                     </div>
                     <div class="step-card">
                         <h4 class="font-bold text-gray-900 dark:text-white mb-2">指数部</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300">
                             バイアス表現を使用<br>
-                            実際の指数 = 値 - バイアス
+                            正規化数の指数 = 値 − バイアス
                         </p>
                     </div>
                     <div class="step-card">
                         <h4 class="font-bold text-gray-900 dark:text-white mb-2">仮数部</h4>
                         <p class="text-sm text-gray-700 dark:text-gray-300">
-                            暗黙の1.xxxxx形式<br>
+                            正規化数は1.xxxxx形式<br>
                             小数部分のみを格納
                         </p>
                     </div>
@@ -161,7 +162,7 @@
         <!-- 変換タブ -->
         <div data-tab-content="converter" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">実数から変換ツール</h2>
+                <h2>浮動小数点数に変換</h2>
 
                 <!-- 設定 -->
                 <div class="grid md:grid-cols-2 gap-6 mb-6">
@@ -195,33 +196,26 @@
                         <input type="text" id="fp-input" data-output="conversion-results" data-submit="convert-btn" class="input-field flex-1"
                             placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
                         <div class="trial-actions">
+                            <label>丸めた値の予想
+                                <select id="round-guess" class="input-field">
+                                    <option value="">予想しない</option>
+                                    <option value="equal">元の値と同じ</option>
+                                    <option value="less">元の値より小さい</option>
+                                    <option value="greater">元の値より大きい</option>
+                                </select>
+                            </label>
                             <button id="convert-btn" class="btn-primary px-8">変換実行</button>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        半精度で 1.00048828125 と 1.00146484375 を比べよう。どちらも隣り合う値のちょうど中間です。
-                    </p>
+                    <p id="fp-guide" class="text-sm text-gray-600 mt-2">0.625 と 0.1 を比べると、誤差が出るのはどちら？</p>
                 </div>
 
+                <div id="round-feedback" role="status" hidden></div>
                 <!-- 結果表示エリア -->
                 <div id="conversion-results" data-worked aria-live="polite" class="hidden">
-                    <!-- 2進数情報 -->
-                    <div id="binary-info" class="hidden"></div>
-
-                    <!-- ステップ表示 -->
-                    <div id="conversion-steps" class="space-y-6 mb-6"></div>
-
-                    <!-- 最終結果 -->
-                    <div class="mb-6">
-                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">最終結果</h3>
-                        <div id="final-result"></div>
-                    </div>
-
-                    <!-- 検証 -->
-                    <div>
-                        <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">検証</h3>
-                        <div id="verification" class="verification"></div>
-                    </div>
+                    <div id="final-result"></div>
+                    <div id="verification" class="verification float-check"></div>
+                    <div id="conversion-steps" class="float-steps"></div>
                 </div>
             </div>
         </div>
@@ -308,6 +302,7 @@
     </footer>
 
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/radix.js"></script>
     <script src="assets/js/floating.js"></script>
 </body>
 

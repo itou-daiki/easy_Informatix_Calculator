@@ -6,7 +6,7 @@ const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
 function load(name, exports) {
-    const code = readFileSync(join(__dirname, '../assets/js', name + '.js'), 'utf8');
+    const code = ['radix', name].map(file => readFileSync(join(__dirname, '../assets/js', file + '.js'), 'utf8')).join('\n');
     return runInNewContext(code + '\n;(' + exports + ')', { document: { addEventListener() {} } });
 }
 
@@ -163,4 +163,37 @@ test('幅と符号を変えても、同じビット列の読み・桁あふれ�
             }
         }
     }
+});
+
+test('小数部の全桁を位置の重みで足し戻し、打ち切り幅を有理数で検算する', () => {
+    const { readRatio, fractionWork } = load('base', '{ readRatio, fractionWork }');
+    for (let n = 0n; n < 1000n; n++) {
+        const ratio = readRatio('0.' + String(n).padStart(3, '0'), 10);
+        for (const base of [2, 8, 10, 16]) {
+            const { tail, finite } = fractionWork(ratio, base);
+            const actual = [...tail].reduce((a, digit) => a * BigInt(base) + BigInt(parseInt(digit, 16)), 0n);
+            const difference = n * BigInt(base) ** BigInt(tail.length) - 1000n * actual;
+            assert.equal(finite, base === 10 || n % 125n === 0n);
+            if (finite) assert.equal(difference, 0n);
+            else {
+                assert.equal(tail.length, 12);
+                assert.ok(difference > 0n && difference < 1000n);
+            }
+        }
+    }
+});
+
+test('記録時間と単位の境界を二進の丸めを介さずに保つ', () => {
+    const { timedCount, convertSize } = load('data', '{ timedCount, convertSize }');
+    for (const rate of [24, 30, 60, 120, 8000, 22050, 44100, 48000]) {
+        for (let ms = 1; ms <= 1000; ms++) {
+            const duration = (ms / 1000).toString();
+            const expected = ms * rate;
+            assert.equal(timedCount(duration, rate).count, expected % 1000 ? null : BigInt(expected / 1000));
+        }
+    }
+    assert.equal(convertSize('0.1', 'si-mb', 'byte').result, '100,000 Byte');
+    assert.equal(convertSize('0.1', 'mb', 'byte').result, '104,857.6 Byte');
+    assert.equal(convertSize('0', 'tb', 'bit').result, '0 bit');
+    assert.equal(convertSize('1e', 'tb', 'bit'), null);
 });

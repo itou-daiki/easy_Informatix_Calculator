@@ -24,7 +24,7 @@ class LogicalOperations {
 
     // 2進数の妥当性チェック
     isValidBinary(value) {
-        return /^[01]+$/.test(value);
+        return /^[01]{1,8}$/.test(value);
     }
 
     // 論理演算の実行
@@ -84,7 +84,8 @@ class LogicalOperations {
         }
 
         if (!this.isValidBinary(valueA) || !this.isValidBinary(valueB)) {
-            showInputError('calc-result', '0と1のみで入力してください');
+            const field = this.isValidBinary(valueA) ? 'B' : 'A';
+            showInputError('calc-result', '値' + field + ' は半角の0と1で1〜8桁を入力してください。');
             return;
         }
 
@@ -102,7 +103,7 @@ class LogicalOperations {
         }
 
         if (!this.isValidBinary(value)) {
-            showInputError('not-result', '0と1のみで入力してください');
+            showInputError('not-result', '半角の0と1で1〜8桁を入力してください。');
             return;
         }
 
@@ -127,17 +128,22 @@ class LogicalOperations {
         document.getElementById('calc-result').classList.remove('hidden');
 
         const opName = this.getOperationName(operation);
+        const rule = {
+            and: '両方が1の桁だけ1', or: '少なくとも一方が1なら1',
+            xor: '異なる桁だけ1', nand: '両方が1の桁だけ0', nor: '両方が0の桁だけ1'
+        }[operation];
+        const padding = valueA.length !== valueB.length ? '短い方の左に0を補います。' : '';
         const len = Math.max(valueA.length, valueB.length);
         valueA = valueA.padStart(len, '0');
         valueB = valueB.padStart(len, '0');
 
-        // ビット毎の計算過程を表形式で表示
+        // 桁ごとの計算過程を表形式で表示
         let bitByBitHtml = `
             <div class="overflow-x-auto mb-4">
-                <table class="w-full border-collapse">
+                <table class="logic-bits">
                     <thead>
                         <tr>
-                            <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">ビット位置</th>
+                            <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">桁</th>
                             ${Array.from({length: len}, (_, i) => `
                                 <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
                                     ${len - 1 - i}
@@ -193,27 +199,11 @@ class LogicalOperations {
                 </div>
 
                 <div class="step-card">
-                    <h4 class="font-bold mb-3 text-gray-900 dark:text-white">ビット毎の計算</h4>
+                    <h4 class="font-bold mb-3 text-gray-900 dark:text-white">桁ごとの計算</h4>
+                    <p>${padding}${opName} は${rule}になります。</p>
                     ${bitByBitHtml}
                 </div>
 
-                <div class="grid grid-cols-3 gap-4 text-center">
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">値A</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${valueA}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${parseInt(valueA, 2)})</p>
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">値B</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${valueB}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${parseInt(valueB, 2)})</p>
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border-2 border-primary rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">結果</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${result}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${parseInt(result, 2)})</p>
-                    </div>
-                </div>
             </div>
         `;
 
@@ -225,13 +215,13 @@ class LogicalOperations {
         const len = value.length;
         document.getElementById('not-result').classList.remove('hidden');
 
-        // ビット毎の計算過程を表形式で表示
+        // 桁ごとの計算過程を表形式で表示
         let bitByBitHtml = `
             <div class="overflow-x-auto mb-4">
-                <table class="w-full border-collapse">
+                <table class="logic-bits">
                     <thead>
                         <tr>
-                            <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">ビット位置</th>
+                            <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800">桁</th>
                             ${Array.from({length: value.length}, (_, i) => `
                                 <th class="p-2 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono">
                                     ${len - 1 - i}
@@ -272,27 +262,15 @@ class LogicalOperations {
                         NOT ${value} = ${result}
                     </div>
                     <p class="text-gray-600 dark:text-gray-400">
-                        10進数: NOT ${parseInt(value, 2)} = ${parseInt(result, 2)}
+                        ${len}ビットで反転（10進数）: NOT ${parseInt(value, 2)} = ${parseInt(result, 2)}
                     </p>
                 </div>
 
                 <div class="step-card">
-                    <h4 class="font-bold mb-3 text-gray-900 dark:text-white">ビット毎の計算</h4>
+                    <h4 class="font-bold mb-3 text-gray-900 dark:text-white">桁ごとの計算</h4>
                     ${bitByBitHtml}
                 </div>
 
-                <div class="grid grid-cols-2 gap-4 text-center">
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">入力</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${value}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${parseInt(value, 2)})</p>
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border-2 border-primary rounded-lg">
-                        <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">結果</p>
-                        <p class="font-mono font-bold text-gray-900 dark:text-white">${result}</p>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">(${parseInt(result, 2)})</p>
-                    </div>
-                </div>
             </div>
         `;
 

@@ -1,25 +1,50 @@
-// データ量学習アプリ
+// 単位の倍率はすべて bit 基準。演算と選択肢で同じ定義を使う。
+const sizeUnits = {
+    bit: ['bit', 1n], byte: ['Byte', 8n],
+    kb: ['KiB', 8n * 1024n], mb: ['MiB', 8n * 1024n ** 2n],
+    gb: ['GiB', 8n * 1024n ** 3n], tb: ['TiB', 8n * 1024n ** 4n],
+    'si-kb': ['kB', 8000n], 'si-mb': ['MB', 8000000n],
+    'si-gb': ['GB', 8000000000n], 'si-tb': ['TB', 8000000000000n]
+};
+
+function sizeIn(n, d, unit) {
+    const [label, multiplier] = sizeUnits[unit];
+    return decimalDigits(n, d * multiplier, true) + ' ' + label;
+}
+
+function convertSize(input, from, to) {
+    const ratio = readRatio(input, 10, true);
+    if (!ratio || ratio.sign || input.length > 100 || ratio.n > 10n ** 100n || ratio.d > 10n ** 100n) return null;
+    const bits = ratio.n * sizeUnits[from][1];
+    return {
+        source: sizeIn(bits, ratio.d, from),
+        bits: sizeIn(bits, ratio.d, 'bit'),
+        result: sizeIn(bits, ratio.d, to)
+    };
+}
+
+// 秒数を先に浮動小数点にすると、0.29 × 100 のような境界で整数の判定を誤る。
+function timedCount(input, rate) {
+    const ratio = readRatio(input, 10, true);
+    if (!ratio || ratio.sign || !ratio.n) return null;
+    const total = BigInt(rate) * ratio.n;
+    return {
+        duration: decimalDigits(ratio.n, ratio.d),
+        count: total % ratio.d === 0n ? total / ratio.d : null,
+        display: decimalDigits(total, ratio.d, true)
+    };
+}
 
 class DataSizeCalculator {
     constructor() {
-        this.units = {
-            bit: 1,
-            byte: 8,
-            kb: 8 * 1024,
-            mb: 8 * 1024 * 1024,
-            gb: 8 * 1024 * 1024 * 1024,
-            tb: 8 * 1024 * 1024 * 1024 * 1024
-        };
-
-        this.unitNames = {
-            bit: 'bit',
-            byte: 'Byte',
-            kb: 'KB',
-            mb: 'MB',
-            gb: 'GB',
-            tb: 'TB'
-        };
-
+        for (const id of ['from-unit', 'to-unit']) {
+            const select = document.getElementById(id);
+            for (const [key, [name]] of Object.entries(sizeUnits)) {
+                const selected = key === (id === 'from-unit' ? 'byte' : 'mb');
+                const step = key.startsWith('si-') ? '（1000倍ずつ）' : '（1024倍ずつ）';
+                select.add(new Option(name + (['bit','byte'].includes(key) ? '' : step), key, selected, selected));
+            }
+        }
         this.init();
     }
 
@@ -66,321 +91,112 @@ class DataSizeCalculator {
         }
     }
 
-    // ビットからバイト、KB、MB、GBに変換
-    amount(value) {
-        return value.toLocaleString('ja-JP', { maximumSignificantDigits: 17 });
-    }
-
-    formatSize(bits) {
-        const units = ['bit', 'Byte', 'KB', 'MB', 'GB', 'TB'];
-        const bytes = bits / 8;
-
-        if (bits < 8) {
-            return `${this.amount(bits)} bit`;
-        }
-
-        if (bytes < 1024) {
-            return `${this.amount(bytes)} Byte`;
-        }
-
-        const kb = bytes / 1024;
-        if (kb < 1024) {
-            return `${this.amount(kb)} KB`;
-        }
-
-        const mb = kb / 1024;
-        if (mb < 1024) {
-            return `${this.amount(mb)} MB`;
-        }
-
-        const gb = mb / 1024;
-        if (gb < 1024) {
-            return `${this.amount(gb)} GB`;
-        }
-
-        const tb = gb / 1024;
-        return `${this.amount(tb)} TB`;
-    }
-
-    // 全単位で表示
-    formatAllUnits(bits) {
-        const bytes = bits / 8;
-        const kb = bytes / 1024;
-        const mb = kb / 1024;
-        const gb = mb / 1024;
-        const tb = gb / 1024;
-
-        return `
-            <div class="space-y-2">
-                <div class="calculation-step">
-                    <strong>${this.amount(bits)}</strong> bit
-                </div>
-                <div class="calculation-step">
-                    <strong>${this.amount(bytes)}</strong> Byte
-                </div>
-                <div class="calculation-step">
-                    <strong>${this.amount(kb)}</strong> KB
-                </div>
-                <div class="calculation-step">
-                    <strong>${this.amount(mb)}</strong> MB
-                </div>
-                <div class="calculation-step">
-                    <strong>${this.amount(gb)}</strong> GB
-                </div>
-                <div class="calculation-step">
-                    <strong>${this.amount(tb)}</strong> TB
-                </div>
-            </div>
-        `;
-    }
-
-    // 単位変換
     convertUnit() {
-        const value = parseFloat(document.getElementById('unit-value').value);
-        const fromUnit = document.getElementById('from-unit').value;
-        const toUnit = document.getElementById('to-unit').value;
-
-        if (isNaN(value) || value < 0) {
-            showInputError('unit-result', '正しい値を入力してください');
+        const input = document.getElementById('unit-value').value.trim();
+        const from = document.getElementById('from-unit').value;
+        const to = document.getElementById('to-unit').value;
+        const work = convertSize(input, from, to);
+        if (!work) {
+            showInputError('unit-result', '0以上の数を入力してください。桁数や指数が大きすぎないか確かめましょう。');
             return;
         }
-
-        // ビットに変換
-        const bits = value * this.units[fromUnit];
-
-        // 目的の単位に変換
-        const result = bits / this.units[toUnit];
-        if (!Number.isFinite(bits) || (value > 0 && result === 0)) {
-            showInputError('unit-result', '扱える数の範囲を超えています。単位か値を変えてください。');
-            return;
-        }
-
-        // 結果表示
+        const [fromName, sourceFactor] = sizeUnits[from];
+        const [toName, resultFactor] = sizeUnits[to];
+        document.getElementById('unit-result-display').textContent = work.source + ' = ' + work.result;
+        document.getElementById('unit-calculation').innerHTML = `
+            <div class="code-block">
+                ${from === 'bit' ? '' : `1 ${fromName} = ${sourceFactor.toLocaleString('ja-JP')} bit<br>
+                    ${work.source} × ${sourceFactor.toLocaleString('ja-JP')} bit/${fromName} = ${work.bits}<br>`}
+                ${to === 'bit' ? (from === 'bit' ? '同じ単位なので、値は変わりません。' : '') :
+                    `1 ${toName} = ${resultFactor.toLocaleString('ja-JP')} bit<br>
+                    ${work.bits} ÷ ${resultFactor.toLocaleString('ja-JP')} bit/${toName} = ${work.result}`}
+            </div>`;
         document.getElementById('unit-result').classList.remove('hidden');
-
-        const html = `
-            <div class="text-center">
-                <div class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-                    ${value} ${this.unitNames[fromUnit]} = ${this.amount(result)} ${this.unitNames[toUnit]}
-                </div>
-            </div>
-        `;
-        document.getElementById('unit-result-display').innerHTML = html;
-
-        // 計算過程
-        const calcHtml = `
-            <div class="space-y-3">
-                <div class="calculation-step">
-                    <strong>ステップ1:</strong> ${value} ${this.unitNames[fromUnit]} をビットに変換<br>
-                    ${value} × ${this.units[fromUnit].toLocaleString()} = ${this.amount(bits)} bit
-                </div>
-                <div class="calculation-step">
-                    <strong>ステップ2:</strong> ビットから${this.unitNames[toUnit]}に変換<br>
-                    ${this.amount(bits)} ÷ ${this.units[toUnit].toLocaleString()} = ${this.amount(result)} ${this.unitNames[toUnit]}
-                </div>
-            </div>
-        `;
-        document.getElementById('unit-calculation').innerHTML = calcHtml;
     }
 
-    // 画像のデータ量計算
+    displayMedia(kind, bits, formula, caption) {
+        const keys = ['bit', 'byte', 'kb', 'mb', 'gb', 'tb'];
+        const show = key => sizeIn(bits, 1n, key);
+        const main = keys.filter(key => bits >= sizeUnits[key][1]).at(-1);
+        document.getElementById(kind + '-formula').innerHTML = `<div class="code-block">${formula}</div>`;
+        document.getElementById(kind + '-result-display').innerHTML = `
+            <div class="base-box">${show(main)}</div>
+            <p class="media-total">${show('bit')} = ${show('byte')}</p>
+            <p>${caption}</p>
+            <details class="unit-list"><summary>別の単位で確かめる</summary>
+            ${keys.slice(2).map(k => `<p>${show(k)}</p>`).join('')}</details>`;
+        document.getElementById(kind + '-result').classList.remove('hidden');
+    }
+
     calculateImage() {
         const width = readInteger('image-width');
         const height = readInteger('image-height');
-        const depth = parseInt(document.getElementById('image-depth').value);
-
-        if (!width || !height || width <= 0 || height <= 0) {
-            showInputError('image-result', '正しい値を入力してください');
+        const depth = Number(document.getElementById('image-depth').value);
+        if (!(width > 0 && height > 0)) {
+            showInputError('image-result', '幅と高さを1以上の整数で入力してください。');
             return;
         }
-
-        // ビット数で計算
-        const totalBits = width * height * depth;
-        if (!Number.isSafeInteger(totalBits)) {
-            showInputError('image-result', 'データ量が大きすぎます。入力値を小さくしてください。');
-            return;
-        }
-        const totalBytes = totalBits / 8;
-
-        // 結果表示
-        document.getElementById('image-result').classList.remove('hidden');
-
-        // 計算式
-        const formulaHtml = `
-            <div class="code-block">
-                データ量 = 幅 × 高さ × 色深度 ÷ 8<br>
-                <span class="text-primary font-bold">
-                    = ${width} × ${height} × ${depth} ÷ 8<br>
-                    = ${totalBits.toLocaleString()} bit ÷ 8<br>
-                    = ${totalBytes.toLocaleString()} Byte
-                </span>
-            </div>
-        `;
-        document.getElementById('image-formula').innerHTML = formulaHtml;
-
-        // 結果
-        const resultHtml = `
-            <div class="base-box mb-4">
-                ${this.formatSize(totalBits)}
-            </div>
-            ${this.formatAllUnits(totalBits)}
-            <div class="mt-4 p-4 bg-blue-50 dark:bg-gray-700 rounded-lg">
-                <p class="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>解像度:</strong> ${width} × ${height} = ${(width * height).toLocaleString()} ピクセル<br>
-                    <strong>色深度:</strong> ${depth} bit/ピクセル
-                </p>
-            </div>
-        `;
-        document.getElementById('image-result-display').innerHTML = resultHtml;
+        const pixels = BigInt(width) * BigInt(height);
+        const bits = pixels * BigInt(depth);
+        this.displayMedia('image', bits, `
+            横 × 縦 × 1画素のビット数<br>
+            ${width} × ${height} × ${depth} = ${sizeIn(bits, 1n, 'bit')}<br>
+            ${bits.toLocaleString('ja-JP')} ÷ 8 = ${sizeIn(bits, 1n, 'byte')}`,
+            `${pixels.toLocaleString('ja-JP')} 画素、1画素 ${depth} bit。圧縮やファイルの付加情報は含みません。`);
     }
 
-    // 音声のデータ量計算
+    duration(kind, rate, unit) {
+        const input = document.getElementById(kind + '-duration').value.trim();
+        const work = timedCount(input, rate);
+        if (!work || input.length > 64 || work.duration.length > 64) {
+            showInputError(kind + '-result', '時間は0より大きい秒数で入力してください（64桁以内）。');
+            return null;
+        }
+        if (work.count === null) {
+            showInputError(kind + '-result', `${rate.toLocaleString('ja-JP')} × ${work.duration} = ${work.display}。${unit}が整数になる秒数を入力してください。`);
+            return null;
+        }
+        return work;
+    }
+
     calculateAudio() {
-        const rate = parseInt(document.getElementById('audio-rate').value);
-        const depth = parseInt(document.getElementById('audio-depth').value);
-        const channels = parseInt(document.getElementById('audio-channels').value);
-        const duration = readInteger('audio-duration');
-
-        if (!duration || duration <= 0) {
-            showInputError('audio-result', '秒数は1以上の整数を入力してください');
-            return;
-        }
-
-        // ビット数で計算
-        const totalBits = rate * depth * channels * duration;
-        if (!Number.isSafeInteger(totalBits)) {
-            showInputError('audio-result', 'データ量が大きすぎます。入力値を小さくしてください。');
-            return;
-        }
-        const totalBytes = totalBits / 8;
-
-        // 結果表示
-        document.getElementById('audio-result').classList.remove('hidden');
-
-        // 計算式
-        const formulaHtml = `
-            <div class="code-block">
-                データ量 = サンプリングレート × ビット深度 × チャンネル数 × 時間 ÷ 8<br>
-                <span class="text-primary font-bold">
-                    = ${rate.toLocaleString()} × ${depth} × ${channels} × ${duration} ÷ 8<br>
-                    = ${totalBits.toLocaleString()} bit ÷ 8<br>
-                    = ${totalBytes.toLocaleString()} Byte
-                </span>
-            </div>
-        `;
-        document.getElementById('audio-formula').innerHTML = formulaHtml;
-
-        // 結果
-        const resultHtml = `
-            <div class="base-box mb-4">
-                ${this.formatSize(totalBits)}
-            </div>
-            ${this.formatAllUnits(totalBits)}
-            <div class="mt-4 p-4 bg-blue-50 dark:bg-gray-700 rounded-lg">
-                <p class="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>サンプリングレート:</strong> ${(rate / 1000).toFixed(1)} kHz (${rate.toLocaleString()} Hz)<br>
-                    <strong>ビット深度:</strong> ${depth} bit<br>
-                    <strong>チャンネル:</strong> ${channels === 1 ? 'モノラル' : channels === 2 ? 'ステレオ' : channels + 'ch'}<br>
-                    <strong>時間:</strong> ${duration} 秒
-                </p>
-            </div>
-        `;
-        document.getElementById('audio-result-display').innerHTML = resultHtml;
+        const rate = Number(document.getElementById('audio-rate').value);
+        const depth = Number(document.getElementById('audio-depth').value);
+        const channels = Number(document.getElementById('audio-channels').value);
+        const time = this.duration('audio', rate, '標本数');
+        if (!time) return;
+        const sampleBits = BigInt(depth * channels);
+        const bits = time.count * sampleBits;
+        const perSecond = BigInt(rate) * sampleBits;
+        this.displayMedia('audio', bits, `
+            <strong>1秒分</strong>　標本化周波数 × 量子化ビット数 × チャンネル数<br>
+            ${rate.toLocaleString('ja-JP')} × ${depth} × ${channels} = ${sizeIn(perSecond, 1n, 'bit')}<br>
+            <strong>${time.duration}秒分</strong>　${perSecond.toLocaleString('ja-JP')} × ${time.duration} = ${sizeIn(bits, 1n, 'bit')}<br>
+            ${bits.toLocaleString('ja-JP')} ÷ 8 = ${sizeIn(bits, 1n, 'byte')}`,
+            `${rate / 1000} kHz（${rate.toLocaleString('ja-JP')} Hz）、${depth} bit、${channels} ch。1チャンネルあたり ${time.display} 標本。`);
     }
 
-    // 動画のデータ量計算
     calculateVideo() {
-        const resolution = document.getElementById('video-resolution').value.split(',');
-        const width = parseInt(resolution[0]);
-        const height = parseInt(resolution[1]);
-        const depth = parseInt(document.getElementById('video-depth').value);
-        const fps = parseInt(document.getElementById('video-fps').value);
-        const duration = readInteger('video-duration');
-        const includeAudio = document.getElementById('video-audio').checked;
-
-        if (!duration || duration <= 0) {
-            showInputError('video-result', '秒数は1以上の整数を入力してください');
-            return;
-        }
-
-        // 画像のデータ量（1フレーム）
-        const imagePerFrame = width * height * depth;
-
-        // 動画のデータ量（映像のみ）
-        const videoBits = imagePerFrame * fps * duration;
-
-        // 音声のデータ量
-        const audioBits = includeAudio ? 44100 * 16 * 2 * duration : 0;
-
-        // 合計
-        const totalBits = videoBits + audioBits;
-        if (!Number.isSafeInteger(totalBits)) {
-            showInputError('video-result', 'データ量が大きすぎます。入力値を小さくしてください。');
-            return;
-        }
-
-        // 結果表示
-        document.getElementById('video-result').classList.remove('hidden');
-
-        // 計算式
-        let formulaHtml = `
-            <div class="code-block text-sm">
-                <strong>映像:</strong><br>
-                1フレームのデータ量 = 幅 × 高さ × 色深度<br>
-                = ${width} × ${height} × ${depth} = ${imagePerFrame.toLocaleString()} bit<br>
-                <br>
-                映像全体 = 1フレーム × フレームレート × 時間<br>
-                = ${imagePerFrame.toLocaleString()} × ${fps} × ${duration}<br>
-                <span class="text-primary font-bold">= ${videoBits.toLocaleString()} bit</span>
-        `;
-
-        if (includeAudio) {
-            formulaHtml += `
-                <br><br>
-                <strong>音声:</strong><br>
-                = 44,100 × 16 × 2 × ${duration}<br>
-                <span class="text-primary font-bold">= ${audioBits.toLocaleString()} bit</span>
-                <br><br>
-                <strong>合計:</strong><br>
-                = ${videoBits.toLocaleString()} + ${audioBits.toLocaleString()}<br>
-                <span class="text-primary font-bold">= ${totalBits.toLocaleString()} bit</span>
-            `;
-        }
-
-        formulaHtml += `
-            </div>
-        `;
-        document.getElementById('video-formula').innerHTML = formulaHtml;
-
-        // 結果
-        const resultHtml = `
-            <div class="base-box mb-4">
-                ${this.formatSize(totalBits)}
-            </div>
-            ${this.formatAllUnits(totalBits)}
-            <div class="mt-4 p-4 bg-blue-50 dark:bg-gray-700 rounded-lg">
-                <p class="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>解像度:</strong> ${width} × ${height}<br>
-                    <strong>色深度:</strong> ${depth} bit<br>
-                    <strong>フレームレート:</strong> ${fps} fps<br>
-                    <strong>時間:</strong> ${duration} 秒<br>
-                    <strong>音声:</strong> ${includeAudio ? 'あり (44.1kHz, 16bit, ステレオ)' : 'なし'}
-                </p>
-            </div>
-            <div class="mt-4 grid grid-cols-2 gap-4">
-                <div class="p-3 bg-purple-50 dark:bg-gray-700 rounded-lg">
-                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">映像のみ</p>
-                    <p class="font-bold text-gray-900 dark:text-white">${this.formatSize(videoBits)}</p>
-                </div>
-                ${includeAudio ? `
-                <div class="p-3 bg-green-50 dark:bg-gray-700 rounded-lg">
-                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">音声のみ</p>
-                    <p class="font-bold text-gray-900 dark:text-white">${this.formatSize(audioBits)}</p>
-                </div>
-                ` : ''}
-            </div>
-        `;
-        document.getElementById('video-result-display').innerHTML = resultHtml;
+        const [width, height] = document.getElementById('video-resolution').value.split(',').map(Number);
+        const depth = Number(document.getElementById('video-depth').value);
+        const fps = Number(document.getElementById('video-fps').value);
+        const sound = document.getElementById('video-audio').checked;
+        const time = this.duration('video', fps, 'フレーム数');
+        if (!time) return;
+        const frame = BigInt(width * height * depth);
+        const video = frame * time.count;
+        const samples = sound && this.duration('video', 44100, '音声の標本数');
+        if (sound && !samples) return;
+        const audio = samples ? samples.count * 16n * 2n : 0n;
+        const bits = video + audio;
+        this.displayMedia('video', bits, `
+            <strong>映像</strong>　${width} × ${height} × ${depth} = ${sizeIn(frame, 1n, 'bit')}（1枚）<br>
+            ${fps} fps × ${time.duration} 秒 = ${time.display} 枚<br>
+            ${frame.toLocaleString('ja-JP')} × ${time.display} = ${sizeIn(video, 1n, 'bit')}<br>
+            ${sound ? `<strong>音声</strong>　44,100 × 16 × 2 × ${time.duration} = ${sizeIn(audio, 1n, 'bit')}<br>
+                <strong>合計</strong>　${video.toLocaleString('ja-JP')} + ${audio.toLocaleString('ja-JP')} = ${sizeIn(bits, 1n, 'bit')}<br>` : ''}
+            ${bits.toLocaleString('ja-JP')} ÷ 8 = ${sizeIn(bits, 1n, 'byte')}`,
+            `${fps} fps、${time.duration} 秒、音声${sound ? 'あり（44.1 kHz、16 bit、2 ch）' : 'なし'}。`);
     }
 }
 

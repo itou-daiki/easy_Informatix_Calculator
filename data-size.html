@@ -7,6 +7,7 @@
     <title>データ量学習</title>
     <meta name="description" content="データの単位変換、画像・音声・動画のデータ量計算を学習できます。">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <script src="assets/js/initial-tab.js"></script>
 </head>
 
 <body>
@@ -21,7 +22,7 @@
         <button id="theme-toggle" aria-label="配色を切り替える"></button>
     </header>
 
-    <main class="container mx-auto px-4 py-8 max-w-5xl">
+    <main class="size-lesson container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
         <div class="lesson-tabs">
             <div class="flex flex-wrap space-x-4">
@@ -40,7 +41,7 @@
                 <h2 class="text-3xl font-bold mb-4 text-gray-900 dark:text-white">データ量の単位</h2>
                 <p class="mb-6 text-gray-700 dark:text-gray-300">
                     コンピュータで扱うデータの量を表す単位について学びます。<br>
-                    8ビット（bit）で1バイト（Byte）になります。この教材では1 KBを1,024 Byteとして計算します。
+                    8ビット（bit）で1バイト（Byte）になります。1 KiB は 1,024 Byte、1 kB は 1,000 Byte です。
                 </p>
 
                 <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">主な単位</h3>
@@ -68,27 +69,27 @@
                                 <td>1</td>
                             </tr>
                             <tr>
-                                <td>キロバイト</td>
-                                <td>KB</td>
+                                <td>キビバイト</td>
+                                <td>KiB</td>
                                 <td>8,192</td>
                                 <td>1,024</td>
                             </tr>
                             <tr>
-                                <td>メガバイト</td>
-                                <td>MB</td>
+                                <td>メビバイト</td>
+                                <td>MiB</td>
                                 <td>8,388,608</td>
                                 <td>1,048,576</td>
                             </tr>
                             <tr>
-                                <td>ギガバイト</td>
-                                <td>GB</td>
+                                <td>ギビバイト</td>
+                                <td>GiB</td>
                                 <td>8,589,934,592</td>
                                 <td>1,073,741,824</td>
                             </tr>
                             <tr>
-                                <td>テラバイト</td>
-                                <td>TB</td>
-                                <td>-</td>
+                                <td>テビバイト</td>
+                                <td>TiB</td>
+                                <td>8,796,093,022,208</td>
                                 <td>1,099,511,627,776</td>
                             </tr>
                         </tbody>
@@ -99,9 +100,9 @@
                     <strong>重要ポイント</strong>
                     <ul class="mt-2 ml-4 space-y-1">
                         <li>• 1 Byte = 8 bit</li>
-                        <li>• 1 KB = 1,024 Byte (2¹⁰)</li>
-                        <li>• 1 MB = 1,024 KB = 1,048,576 Byte (2²⁰)</li>
-                        <li>• 1 GB = 1,024 MB = 1,073,741,824 Byte (2³⁰)</li>
+                        <li>• 1 KiB = 1,024 Byte (2¹⁰)</li>
+                        <li>• 1 MiB = 1,024 KiB = 1,048,576 Byte (2²⁰)</li>
+                        <li>• 1 GiB = 1,024 MiB = 1,073,741,824 Byte (2³⁰)</li>
                     </ul>
                 </div>
             </div>
@@ -158,38 +159,24 @@
                 <div class="grid md:grid-cols-3 gap-6 mb-6">
                     <div class="md:col-span-1">
                         <label for="unit-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">値</label>
-                        <input type="number" id="unit-value" data-output="unit-result" data-submit="convert-unit-btn" class="input-field" value="1" min="0" step="0.001">
+                        <input type="text" inputmode="decimal" id="unit-value" data-output="unit-result" data-submit="convert-unit-btn" class="input-field" value="1">
                     </div>
                     <div>
                         <label for="from-unit" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元</label>
-                        <select id="from-unit" data-output="unit-result" data-submit="convert-unit-btn" class="input-field">
-                            <option value="bit">bit (ビット)</option>
-                            <option value="byte" selected>Byte (バイト)</option>
-                            <option value="kb">KB (キロバイト)</option>
-                            <option value="mb">MB (メガバイト)</option>
-                            <option value="gb">GB (ギガバイト)</option>
-                            <option value="tb">TB (テラバイト)</option>
-                        </select>
+                        <select id="from-unit" data-output="unit-result" data-submit="convert-unit-btn" class="input-field"></select>
                     </div>
                     <div>
                         <label for="to-unit" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換先</label>
-                        <select id="to-unit" data-output="unit-result" data-submit="convert-unit-btn" class="input-field">
-                            <option value="bit">bit (ビット)</option>
-                            <option value="byte">Byte (バイト)</option>
-                            <option value="kb">KB (キロバイト)</option>
-                            <option value="mb" selected>MB (メガバイト)</option>
-                            <option value="gb">GB (ギガバイト)</option>
-                            <option value="tb">TB (テラバイト)</option>
-                        </select>
+                        <select id="to-unit" data-output="unit-result" data-submit="convert-unit-btn" class="input-field"></select>
                     </div>
                 </div>
 
-                <button id="convert-unit-btn" class="btn-primary mb-6">変換実行</button>
+                <div class="trial-actions"><button id="convert-unit-btn" class="btn-primary">変換実行</button></div>
 
-                <div id="unit-result" aria-live="polite" class="hidden">
+                <div id="unit-result" data-worked aria-live="polite" class="hidden">
                     <div class="step-card border-primary">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">変換結果</h3>
-                        <div id="unit-result-display"></div>
+                        <div id="unit-result-display" class="base-box"></div>
                     </div>
 
                     <div class="step-card">
@@ -226,9 +213,9 @@
                     </div>
                 </div>
 
-                <button id="calc-image-btn" class="btn-primary mb-6">計算実行</button>
+                <div class="trial-actions"><button id="calc-image-btn" class="btn-primary">計算実行</button></div>
 
-                <div id="image-result" aria-live="polite" class="hidden">
+                <div id="image-result" data-worked aria-live="polite" class="hidden">
                     <div class="step-card">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">計算式</h3>
                         <div id="image-formula"></div>
@@ -245,7 +232,7 @@
         <!-- 音声タブ -->
         <div data-tab-content="audio" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">音声のデータ量計算</h2>
+                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">音声のデータ量計算（非圧縮）</h2>
 
                 <div class="grid md:grid-cols-4 gap-6 mb-6">
                     <div>
@@ -277,14 +264,14 @@
                         </select>
                     </div>
                     <div>
-                        <label for="audio-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間 (秒)</label>
-                        <input type="number" id="audio-duration" data-output="audio-result" data-submit="calc-audio-btn" class="input-field" value="60" min="1">
+                        <label for="audio-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒、小数可）</label>
+                        <input type="number" id="audio-duration" data-output="audio-result" data-submit="calc-audio-btn" class="input-field" value="60" min="0" step="any">
                     </div>
                 </div>
 
-                <button id="calc-audio-btn" class="btn-primary mb-6">計算実行</button>
+                <div class="trial-actions"><button id="calc-audio-btn" class="btn-primary">計算実行</button></div>
 
-                <div id="audio-result" aria-live="polite" class="hidden">
+                <div id="audio-result" data-worked aria-live="polite" class="hidden">
                     <div class="step-card">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">計算式</h3>
                         <div id="audio-formula"></div>
@@ -301,7 +288,7 @@
         <!-- 動画タブ -->
         <div data-tab-content="video" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">動画のデータ量計算</h2>
+                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">動画のデータ量計算（非圧縮）</h2>
 
                 <div class="grid md:grid-cols-2 gap-6 mb-6">
                     <div>
@@ -331,8 +318,8 @@
                         </select>
                     </div>
                     <div>
-                        <label for="video-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間 (秒)</label>
-                        <input type="number" id="video-duration" data-output="video-result" data-submit="calc-video-btn" class="input-field" value="10" min="1">
+                        <label for="video-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒、小数可）</label>
+                        <input type="number" id="video-duration" data-output="video-result" data-submit="calc-video-btn" class="input-field" value="10" min="0" step="any">
                     </div>
                 </div>
 
@@ -343,9 +330,9 @@
                     </label>
                 </div>
 
-                <button id="calc-video-btn" class="btn-primary mb-6">計算実行</button>
+                <div class="trial-actions"><button id="calc-video-btn" class="btn-primary">計算実行</button></div>
 
-                <div id="video-result" aria-live="polite" class="hidden">
+                <div id="video-result" data-worked aria-live="polite" class="hidden">
                     <div class="step-card">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">計算式</h3>
                         <div id="video-formula"></div>
@@ -406,6 +393,7 @@
     </footer>
 
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/radix.js"></script>
     <script src="assets/js/data.js"></script>
 </body>
 

@@ -47,235 +47,42 @@ class ShiftCalculator {
         const overflow = this.shiftType === 'left' && rawResult !== result;
 
         this.displayResults(result, rawResult, overflow);
-        this.displayBitVisualization(result, overflow);
+        this.displayBitVisualization(result);
     }
 
     displayResults(result, rawResult, overflow) {
-        const operation = this.shiftType === 'left' ? '<<' : '>>';
-        const multiplier = Math.pow(2, this.shiftAmount);
-        const mathOperation = this.shiftType === 'left'
-            ? `${this.number} × ${multiplier}`
-            : `${this.number} ÷ ${multiplier}`;
-        const mathResult = this.shiftType === 'left' ? rawResult : `${result} 余り ${this.number % multiplier}`;
-
-        // ステップ1: 元の数値
-        const step1Content = document.getElementById('step1-content');
-        if (step1Content) {
-            step1Content.innerHTML = `
-                <div class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">10進数</p>
-                            <p class="text-3xl font-bold text-gray-900 dark:text-white">${this.number}</p>
-                        </div>
-                        <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">2進数（8ビット）</p>
-                            <p class="text-2xl font-mono font-bold text-gray-900 dark:text-white">${NumberFormatter.toBinary(this.number, 8)}</p>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg">
-                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">ビット位置</p>
-                        <div class="flex justify-between font-mono text-lg">
-                            ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `<span class="text-gray-700 dark:text-gray-300">${i}</span>`).join('')}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        // ステップ2: シフト演算の実行
-        const step2Content = document.getElementById('step2-content');
-        if (step2Content) {
-            const shiftTypeName = this.shiftType === 'left' ? '左シフト' : '右シフト';
-            const direction = this.shiftType === 'left' ? '左' : '右';
-            const fillSide = this.shiftType === 'left' ? '右側' : '左側';
-            const lossSide = this.shiftType === 'left' ? '左端' : '右端';
-
-            step2Content.innerHTML = `
-                <div class="space-y-4">
-                    <div class="alert alert-info">
-                        <p class="font-semibold mb-2">
-                            ${shiftTypeName} (${operation}) は、すべてのビットを <span class="text-blue-600 dark:text-blue-400 font-bold">${direction}</span> に移動させます
-                        </p>
-                        <ul class="space-y-1 text-sm ml-4">
-                            <li>• ${fillSide}の空いた部分は <span class="text-green-600 dark:text-green-400 font-bold">0</span> で埋めます</li>
-                            <li>• ${lossSide}からはみ出したビットは <span class="text-red-600 dark:text-red-400 font-bold">消失</span> します</li>
-                            <li>• 数学的効果: <strong>${mathOperation} = ${mathResult}</strong></li>
-                        </ul>
-                    </div>
-                    <div class="p-4 bg-gray-100 dark:bg-gray-800 border-2 border-primary rounded-lg">
-                        <p class="text-lg font-semibold text-center text-gray-900 dark:text-white">
-                            ${this.number} ${operation} ${this.shiftAmount} = ${result}
-                        </p>
-                    </div>
-                    ${overflow ? `
-                    <div class="alert alert-warning mt-4">
-                        <p class="font-semibold mb-2">8ビットオーバーフローが発生しました</p>
-                        <ul class="space-y-1 text-sm ml-4">
-                            <li>• 32ビット整数としての結果: <strong>${rawResult}</strong></li>
-                            <li>• 8ビットに収まる結果: <strong>${result}</strong>（上位ビットが失われました）</li>
-                            <li>• コンピュータのビット幅によって結果が変わることがあります</li>
-                        </ul>
-                    </div>
-                    ` : ''}
-                </div>
-            `;
-        }
-
-        // ステップ4: 結果の確認
-        const step4Content = document.getElementById('step4-content');
-        if (step4Content) {
-            step4Content.innerHTML = `
-                <div class="overflow-x-auto">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>演算</th>
-                                <th>2進数</th>
-                                <th>10進数</th>
-                                <th>数学的効果</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="font-mono font-bold">${this.number} ${operation} ${this.shiftAmount}</td>
-                                <td class="font-mono">
-                                    ${NumberFormatter.toBinary(this.number, 8)} →
-                                    <span class="text-blue-600 dark:text-blue-400 font-bold">${NumberFormatter.toBinary(result, 8)}</span>
-                                </td>
-                                <td class="font-bold">
-                                    ${this.number} →
-                                    <span class="text-blue-600 dark:text-blue-400">${result}</span>
-                                </td>
-                                <td class="font-bold">
-                                    ${this.shiftType === 'left' ? '×' : '÷'}${multiplier}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        // 浮動小数点数での応用
-        const floatingAppContent = document.getElementById('floating-app-content');
-        if (floatingAppContent) {
-            if (this.shiftType === 'left') {
-                floatingAppContent.innerHTML = `
-                    <div class="alert alert-info">
-                        <p class="font-semibold mb-2">浮動小数点数の正規化での応用:</p>
-                        <ul class="space-y-2 text-sm ml-4">
-                            <li>• 0.0001101₂ のような小数を正規化する際に左シフトを使用</li>
-                            <li>• 小数点を右に移動させることで 1.101 × 2⁻⁴ の形にする</li>
-                            <li>• コンピュータ内部では実際にビットを左にシフトして処理</li>
-                        </ul>
-                    </div>
-                `;
-            } else {
-                floatingAppContent.innerHTML = `
-                    <div class="alert alert-info">
-                        <p class="font-semibold mb-2">浮動小数点数での右シフト応用:</p>
-                        <ul class="space-y-2 text-sm ml-4">
-                            <li>• 非正規化数の処理で使用される場合がある</li>
-                            <li>• オーバーフロー時の調整に利用</li>
-                            <li>• 精度の調整や丸め処理で活用</li>
-                        </ul>
-                    </div>
-                `;
-            }
-        }
+        const left = this.shiftType === 'left';
+        const factor = 2 ** this.shiftAmount;
+        const operation = left ? '左' : '右';
+        const math = left ? `${this.number} × ${factor} = ${rawResult}`
+            : `${this.number} ÷ ${factor} = ${result} 余り ${this.number % factor}`;
+        document.getElementById('step1-content').innerHTML =
+            `<strong>${this.number} → <code>${NumberFormatter.toBinary(this.number, 8)}</code></strong>（符号なし8ビット）`;
+        document.getElementById('step2-content').innerHTML = `
+            <p>${operation}に ${this.shiftAmount} 桁ずらすと、<strong>${math}</strong>。</p>
+            ${overflow ? `<p>8ビットで桁あふれ。下位8桁の値は <strong>${result}</strong> です。</p>` : ''}`;
+        document.getElementById('step4-content').innerHTML = `
+            <p class="shift-answer"><code>${NumberFormatter.toBinary(result, 8)}</code> → <strong>${result}</strong>（10進数）</p>`;
     }
 
-    displayBitVisualization(result, overflow) {
-        const step3Content = document.getElementById('step3-content');
-        if (!step3Content) return;
-
-        const originalBits = NumberFormatter.toBinary(this.number, 8);
-        const resultBits = NumberFormatter.toBinary(result, 8);
-
-        step3Content.innerHTML = `
-            <div class="space-y-6">
-                <!-- 移動前 -->
-                <div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 font-semibold">移動前</p>
-                    <div class="overflow-x-auto mb-4">
-                        <table class="w-full border-collapse">
-                            <thead>
-                                <tr>
-                                    ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono text-sm">
-                                            bit${i}
-                                        </th>
-                                    `).join('')}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    ${originalBits.split('').map((bit, i) => `
-                                        <td class="p-3 text-center border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900">
-                                            <div class="text-3xl font-bold font-mono ${bit === '1' ? 'text-primary' : 'text-gray-400 dark:text-gray-600'}">
-                                                ${bit}
-                                            </div>
-                                        </td>
-                                    `).join('')}
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p class="text-center font-mono text-lg font-bold text-gray-900 dark:text-white">
-                        10進数: ${this.number}
-                    </p>
-                </div>
-
-                <!-- シフト方向 -->
-                <div class="flex justify-center items-center">
-                    <div class="text-5xl animate-pulse">
-                        ${this.shiftType === 'left' ? '←' : '→'}
-                    </div>
-                    <div class="ml-4 text-xl font-bold text-gray-700 dark:text-gray-300">
-                        ${this.shiftType === 'left' ? '左シフト' : '右シフト'}
-                    </div>
-                </div>
-
-                <!-- 移動後 -->
-                <div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 font-semibold">
-                        ${this.shiftType === 'left' ? '左シフト' : '右シフト'}後
-                    </p>
-                    <div class="overflow-x-auto mb-4">
-                        <table class="w-full border-collapse">
-                            <thead>
-                                <tr>
-                                    ${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `
-                                        <th class="p-3 text-center text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 font-mono text-sm">
-                                            bit${i}
-                                        </th>
-                                    `).join('')}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    ${resultBits.split('').map((bit, i) => {
-            const originalBit = originalBits[i];
-            const changed = bit !== originalBit;
-            return `
-                                            <td class="p-3 text-center border border-gray-300 dark:border-gray-600 ${changed ? 'bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20' : 'bg-white dark:bg-gray-900'}">
-                                                <div class="text-3xl font-bold font-mono ${bit === '1' ? 'text-primary' : 'text-gray-400 dark:text-gray-600'}">
-                                                    ${bit}
-                                                </div>
-                                            </td>
-                                        `;
-        }).join('')}
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <p class="text-center font-mono text-lg font-bold text-gray-900 dark:text-white">
-                        10進数: ${result}
-                    </p>
-                </div>
-            </div>
-        `;
+    displayBitVisualization(result) {
+        const left = this.shiftType === 'left';
+        const amount = this.shiftAmount;
+        const before = NumberFormatter.toBinary(this.number, 8);
+        const after = NumberFormatter.toBinary(result, 8);
+        const lost = left ? before.slice(0, amount) : before.slice(-amount);
+        const edge = (i, start) => start ? i < amount : i >= 8 - amount;
+        const row = (name, bits, atStart, style) => `<tr><th scope="row">${name}</th>
+            ${[...bits].map((bit, i) => `<td class="${edge(i, atStart) ? style : ''}">${bit}</td>`).join('')}</tr>`;
+        document.getElementById('step3-content').innerHTML = `
+            <table class="shift-bits">
+                <thead><tr><th>桁</th>${[7,6,5,4,3,2,1,0].map(i => `<th scope="col">${i}</th>`).join('')}</tr></thead>
+                <tbody>${row('前', before, left, 'lost-bit')}${row('後', after, !left, 'fill-bit')}</tbody>
+            </table>
+            <p>${left ? '左' : '右'}端の <code class="lost-bit">${lost}</code> が外れ、${left ? '右' : '左'}端に
+                <code class="fill-bit">${'0'.repeat(amount)}</code> が入ります。</p>
+            <p>${left ? `外れた部分は ${parseInt(lost, 2)} × 256 = ${parseInt(lost, 2) * 256} の分です。`
+                : `外れた部分を10進数で読むと、余りの ${parseInt(lost, 2)} です。`}</p>`;
     }
 }
 

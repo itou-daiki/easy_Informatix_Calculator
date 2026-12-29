@@ -301,10 +301,10 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
 .alert .btn-secondary { display: block; margin-top: .6rem; }
 .work-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .work-pair > * { min-width: 0; }
-.work-pair summary { color: var(--deep); font-weight: bold; padding-bottom: .45rem; }
+.work-pair > div > details > summary { color: var(--deep); font-weight: bold; padding-bottom: .45rem; }
 .saved-work { padding-block: .4rem 1rem; }
 .saved-work .verification { white-space: pre-line; }
-.work-pair details { border-top: 2px solid var(--control); padding-top: .5rem; }
+.work-pair > div > details { border-top: 2px solid var(--control); padding-top: .5rem; }
 .carry-in { color: var(--deep); }
 .carry-in th { font-size: .9rem; }
 @media (min-width: 900px) {
@@ -316,8 +316,8 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     .work-pair:has(details[open]) .signed-summary > div { padding-block: .25rem; }
     .work-pair:has(details[open]) .signed-sum :is(th, td) { padding-block: .14rem; }
     .work-pair:has(details[open]) .signed-summary + .alert { padding-block: .5rem; }
-    .work-pair details { border-top: none; padding-top: 0; }
-    .work-pair:has(details[open]:not([hidden])) > [data-worked]::before {
+    .work-pair > div > details { border-top: none; padding-top: 0; }
+    .work-pair:has(> [data-worked]:not(.hidden) + div:not([hidden]) > details[open]) > [data-worked]::before {
         content: "今回の計算";
         display: block;
         color: var(--deep);
@@ -361,9 +361,6 @@ summary { cursor: pointer; }
 .alert summary { padding-top: .55rem; color: var(--deep); }
 .float-input { display: flex; gap: .75rem; }
 .float-input .trial-actions { margin-bottom: 0; flex: none; }
-@media (max-width: 780px) {
-    .float-input { display: grid; }
-}
 @media (max-width: 767px) {
     .base-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .base-fields > div:first-child { grid-column: 1 / -1; }
@@ -377,4 +374,61 @@ summary { cursor: pointer; }
     .signed-sum.wide-word th { font-size: .85rem; }
     .signed-sum.wide-word caption { font-size: .95rem; }
     .signed-sum.wide-word :is(th, td) { padding-inline: .14rem; }
+}
+
+/* 小数部の掛け算と、丸めた値の比較 */
+.fraction-table caption { text-align: left; font-weight: bold; margin: .7rem 0 .3rem; }
+.fraction-table :is(td,th) { padding: .25rem .4rem; }
+.fraction-table :is(th:first-child,th:last-child) { width: 4.4rem; white-space: nowrap; }
+.fraction-table tbody td { font-family: ui-monospace, Menlo, monospace; }
+.fraction-table .fraction-digit { color: var(--deep); background: var(--active); font-size: 1.2rem; font-weight: bold; }
+.fraction-table + p { margin-top: .5rem; }
+.float-input { align-items: end; }
+.float-origin { font-size: 1.025rem; }
+.float-key { color: var(--muted); font-size: .9rem; }
+.float-check { padding: .55rem .8rem; margin: .65rem 0; background: var(--soft); }
+.float-check > strong { color: var(--deep); }
+.float-check > div { line-height: 1.55; }
+.float-check code { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.float-check > div:nth-child(3) code { font-weight: bold; }
+.float-steps section { border-top: 1px solid var(--rule); padding-block: .45rem; }
+.float-steps h4 { color: var(--deep); }
+.float-steps section:first-child p { font-family: ui-monospace, Menlo, monospace; }
+.float-steps p { line-height: 1.55; }
+.float-bits { line-height: 1.45; margin-top: .25rem; }
+.float-bits b { padding-right: .28em; }
+.float-check details { display: inline; }
+.float-check summary { color: var(--deep); font-variant-numeric: tabular-nums; }
+.float-bits span { overflow-wrap: normal; word-break: normal; }
+@media (max-width: 960px) {
+    .float-input { display: grid; gap: .55rem; }
+    .float-input .trial-actions { display: flex; }
+    .float-input .trial-actions label { flex: 1 0 10rem; }
+    .float-input .trial-actions .input-field { width: 100%; }
+    .float-input button { flex: 1 0 auto; }
+}
+
+/* データ量は同じ単位で結果をそろえて比較する */
+.size-lesson .work-pair h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+.size-lesson .work-pair .code-block { border: none; padding: 0; }
+.size-lesson .base-box { padding: 0; border: 0; margin: .3rem 0; font-variant-numeric: tabular-nums; }
+.size-lesson .work-pair .step-card { padding: .75rem; }
+.size-lesson .work-pair .step-card + .step-card { margin-top: .65rem; }
+.media-total { font-weight: bold; margin: .35rem 0; }
+.unit-list { color: var(--deep); padding-top: .4rem; }
+
+
+/* ビット列は全桁を同じ列幅で表示する */
+.shift-bits, .logic-bits { table-layout: fixed; }
+.shift-bits :is(th,td), .logic-bits :is(th,td) { padding: .28rem .06rem; }
+.logic-bits tr > :first-child { width: 6.5rem; }
+.shift-bits td { font: bold 1.3rem ui-monospace, Menlo, monospace; }
+.shift-bits { margin-bottom: .6rem; }
+.lost-bit { color: var(--bad); font-weight: 700; text-decoration: underline; }
+.fill-bit { color: var(--deep); font-weight: 700; background: var(--active); }
+.shift-answer { font-size: 1.2rem; font-weight: bold; color: var(--deep); }
+@media (max-width: 600px) {
+    .logic-bits tr > :first-child { width: 5rem; font-size: .83rem; }
+    .logic-bits td div { font-size: 1.05rem; }
+    .fraction-table :is(th:first-child, th:last-child) { width: auto; }
 }

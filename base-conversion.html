@@ -7,6 +7,7 @@
     <title>基数変換学習</title>
     <meta name="description" content="n進数からm進数への変換を学習。位取り記数法を用いた計算過程を可視化します。">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <script src="assets/js/initial-tab.js"></script>
 </head>
 
 <body>
@@ -266,7 +267,7 @@
                 <!-- 入力セクション -->
                 <div class="base-fields grid md:grid-cols-3 gap-6 mb-4">
                     <div>
-                        <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値</label>
+                        <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値（例 15、0.625）</label>
                         <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 15" value="15">
                     </div>
                     <div>
@@ -360,6 +361,7 @@
     </footer>
 
     <script src="assets/js/main.js"></script>
+    <script src="assets/js/radix.js"></script>
     <script src="assets/js/base.js"></script>
 </body>
 

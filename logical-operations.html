@@ -7,6 +7,7 @@
     <title>論理演算学習</title>
     <meta name="description" content="AND, OR, NOT, XOR, NAND, NORなどの論理演算を学習。真理値表とビット演算を理解できます。">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <script src="assets/js/initial-tab.js"></script>
 </head>
 
 <body>
@@ -226,12 +227,12 @@
                         <div>
                             <label for="value-a" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数、1〜8ビット）</label>
                             <input type="text" id="value-a" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
-                                maxlength="8" value="11001100">
+                                value="11001100">
                         </div>
                         <div>
                             <label for="value-b" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数、1〜8ビット）</label>
                             <input type="text" id="value-b" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
-                                maxlength="8" value="10101010">
+                                value="10101010">
                         </div>
                     </div>
 
@@ -259,7 +260,7 @@
                     <div class="mb-6">
                         <label for="not-value" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値（2進数、1〜8ビット）</label>
                         <input type="text" id="not-value" data-output="not-result" data-submit="not-btn" class="input-field font-mono" placeholder="00000000"
-                            maxlength="8" value="11001100">
+                            value="11001100">
                     </div>
 
                     <button id="not-btn" class="btn-primary mb-6">NOT計算</button>

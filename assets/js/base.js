@@ -32,23 +32,41 @@ function digitHint(guess, expected, base, steps) {
 
 function placeTable(digits, base, decimal, previous = null) {
     const width = Math.max(digits.length, previous?.digits.length || 0);
-    const powers = Array.from({ length: width }, (_, i) => width - 1 - i);
-    const cells = fn => powers.map(i => `<td>${fn(i)}</td>`).join('');
-    const row = (label, number, attribute = '') => `<tr ${attribute}><th scope="row">${label}</th>
-        ${cells(i => number.at(-1 - i) ?? '–')}</tr>`;
+    // 一の位から2進数は8桁、それ以外は4桁ずつ区切る。大きな重みは表を指数表記にし、下の検算式で展開する。
+    const groups = [];
+    const groupSize = base === 2 ? 8 : 4;
     const weight = i => BigInt(base) ** BigInt(i);
-    const terms = [...digits].map((digit, i) => `${parseInt(digit, base)}×${weight(digits.length - 1 - i)}`);
-    return `<div class="overflow-x-auto">
-        <table class="place-table">
-            <caption>${base}進数の各桁と重み</caption>
+    for (let high = width - 1; high >= 0;) {
+        const low = Math.floor(high / groupSize) * groupSize;
+        const powers = Array.from({ length: high - low + 1 }, (_, i) => high - i);
+        const cells = fn => powers.map(i => `<td>${fn(i)}</td>`).join('');
+        const row = (label, number, attribute = '') => `<tr ${attribute}><th scope="row">${label}</th>
+            ${cells(i => number.at(-1 - i) ?? '–')}</tr>`;
+        const compact = weight(high) > 255n;
+        const heading = width <= groupSize ? `${base}進数の各桁と重み`
+            : `${base}進数　右から${high + 1}〜${low + 1}桁目`;
+        groups.push(`<table class="place-table">
+            <caption>${heading}</caption>
             <tbody>
-                <tr><th scope="row">桁</th>${cells(i => `${base}<sup>${i}</sup>`)}</tr>
-                <tr><th scope="row">重み</th>${cells(weight)}</tr>
+                <tr><th scope="row">${compact ? '重み' : '桁'}</th>${cells(i => `${base}<sup>${i}</sup>`)}</tr>
+                ${compact ? '' : `<tr><th scope="row">重み</th>${cells(weight)}</tr>`}
                 ${previous ? row('前', previous.digits, 'data-comparison') : ''}
                 ${row(previous ? '今回' : '値', digits)}
             </tbody>
-        </table></div>
-        <p class="place-check">${terms.join(' + ')} = <strong>${decimal}</strong></p>`;
+        </table>`);
+        high = low - 1;
+    }
+    const terms = [...digits].map((digit, i) => `${parseInt(digit, base)}×${weight(digits.length - 1 - i)}`);
+    const check = `<p class="place-check">${terms.join(' + ')} = <strong>${decimal}</strong></p>`;
+    return `<div class="overflow-x-auto places">${groups.join('')}</div>` +
+        (width > 8 ? `<details class="place-proof"><summary>各桁の重みを足して検算</summary>${check}</details>` : check);
+}
+
+function groupDigits(digits, base) {
+    if (base !== 2 || digits.length <= 8) return digits;
+    const [whole, tail] = digits.split('.');
+    const left = whole.replace(/([01])(?=(?:[01]{4})+$)/g, '<span>$1</span><wbr>');
+    return left + (tail ? '.' + tail.replace(/(.{4})(?=.)/g, '<span>$1</span><wbr>') : '');
 }
 
 function divisionTable(steps, base) {
@@ -142,12 +160,13 @@ class BaseConverter {
         const initial = guide.textContent;
         const updateGuide = () => {
             const example = from.value === '10' ? '15、0.625' : '11、0.101';
-            field.labels[0].textContent = `入力値（例 ${example}）`;
+            field.placeholder = `例 ${example}`;
             guide.textContent = field.value.includes('.')
                 ? '小数部はどこで終わる？ 循環するときは小数第12位まで、丸めずに予想しよう。'
-                : from.value === '10' && document.getElementById('to-base').value === '2'
+                : field.value === '15' && from.value === '10' && document.getElementById('to-base').value === '2'
                     ? initial : '基数を変えると、同じ値をどの桁で表せる？';
         };
+        updateGuide();
         field.addEventListener('input', updateGuide);
         from.addEventListener('input', updateGuide);
         document.getElementById('to-base').addEventListener('input', event => {
@@ -187,7 +206,7 @@ class BaseConverter {
             : 'どの桁を直した？ その桁の割り算と余りを使って説明しよう。';
         if (!this.check(hint, reveal, explain)) return;
         Object.assign(this.output.dataset, { decimal, digits, to, kind: 'integer' });
-        document.getElementById('final-base-result').innerHTML = `${input}<sub>${from}</sub> = ${digits}<sub>${to}</sub>`;
+        document.getElementById('final-base-result').innerHTML = `${groupDigits(input, from)}<sub>${from}</sub> = ${groupDigits(digits, to)}<sub>${to}</sub>`;
         document.getElementById('step1-base').innerHTML = from === 10 ? '' : placeTable(input, from, decimal);
         this.displayTarget();
         this.output.classList.remove('hidden');
@@ -205,7 +224,7 @@ class BaseConverter {
         if (!this.check(fractionHint(guess, work, to, d), reveal, '小数部のどの掛け算を見直したか説明しよう。')) return;
         Object.assign(this.output.dataset, { kind: 'fraction', digits: work.digits, to, decimal: '' });
         document.getElementById('final-base-result').innerHTML =
-            `${input}<sub>${from}</sub> ${work.finite ? '=' : '≈'} ${work.digits}${work.finite ? '' : '…'}<sub>${to}</sub>`;
+            `${groupDigits(input, from)}<sub>${from}</sub> ${work.finite ? '=' : '≈'} ${groupDigits(work.digits, to)}${work.finite ? '' : '…'}<sub>${to}</sub>`;
         const whole = Number(n / d);
         const tail = input.split('.')[1] || '';
         const terms = [...tail].flatMap((v, i) => v === '0' ? [] : [`${parseInt(v, from)}/${BigInt(from) ** BigInt(i + 1)}`]);
@@ -228,9 +247,9 @@ class BaseConverter {
             target.innerHTML = '';
             return;
         }
-        target.innerHTML = carryReason(previous, digits, base, Number(decimal))
-            + placeTable(digits, base, decimal, previous)
-            + divisionTable(divisionSteps(Number(decimal), base), base);
+        target.innerHTML = `<div class="integer-work">
+            <div>${carryReason(previous, digits, base, Number(decimal))}${placeTable(digits, base, decimal, previous)}</div>
+            <div>${divisionTable(divisionSteps(Number(decimal), base), base)}</div></div>`;
     }
 
     // 練習問題の初期化

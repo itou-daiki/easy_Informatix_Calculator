@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>浮動小数点数学習</title>
     <meta name="description" content="IEEE 754標準の浮動小数点数を学習。16bit/32bit/64bitの変換をステップバイステップで理解できます。">
+    <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
     <script src="assets/js/initial-tab.js"></script>
 </head>
@@ -164,57 +165,43 @@
             <div class="card">
                 <h2>浮動小数点数に変換</h2>
 
-                <!-- 設定 -->
-                <div class="grid md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <label for="bit-format" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">ビット形式</label>
+                <div class="fp-controls">
+                    <label>精度
                         <select id="bit-format" data-output="conversion-results" data-submit="convert-btn" class="input-field">
-                            <option value="16">16bit (半精度) - GPU・機械学習</option>
-                            <option value="32" selected>32bit (単精度) - 一般的</option>
-                            <option value="64">64bit (倍精度) - 高精度</option>
+                            <option value="16" selected>半精度 16bit</option>
+                            <option value="32">単精度 32bit</option>
+                            <option value="64">倍精度 64bit</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">入力形式</label>
-                        <div class="flex space-x-4">
-                            <label class="inline-flex items-center">
-                                <input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="decimal" checked class="mr-2">
-                                <span class="text-gray-700 dark:text-gray-300">10進数</span>
-                            </label>
-                            <label class="inline-flex items-center">
-                                <input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="binary" class="mr-2">
-                                <span class="text-gray-700 dark:text-gray-300">2進数</span>
-                            </label>
-                        </div>
+                    </label>
+                    <fieldset>
+                        <legend>入力形式</legend>
+                        <label><input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="decimal" checked>10進数</label>
+                        <label><input type="radio" name="input-type" data-output="conversion-results" data-submit="convert-btn" value="binary">2進数</label>
+                    </fieldset>
+                    <label>入力値
+                        <input type="text" id="fp-input" data-output="conversion-results" data-submit="convert-btn" class="input-field"
+                            placeholder="例 0.625、-3.25" value="0.1">
+                    </label>
+                    <div class="trial-actions">
+                        <label>丸めた値の予想
+                            <select id="round-guess" class="input-field">
+                                <option value="">予想しない</option>
+                                <option value="equal">元の値と同じ</option>
+                                <option value="less">元の値より小さい</option>
+                                <option value="greater">元の値より大きい</option>
+                            </select>
+                        </label>
+                        <button id="convert-btn" class="btn-primary">変換実行</button>
                     </div>
                 </div>
-
-                <!-- 入力 -->
-                <div class="mb-6">
-                    <label for="fp-input" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">数値を入力</label>
-                    <div class="float-input">
-                        <input type="text" id="fp-input" data-output="conversion-results" data-submit="convert-btn" class="input-field flex-1"
-                            placeholder="例: 0.1015625, -3.14, 2.5" value="0.1015625">
-                        <div class="trial-actions">
-                            <label>丸めた値の予想
-                                <select id="round-guess" class="input-field">
-                                    <option value="">予想しない</option>
-                                    <option value="equal">元の値と同じ</option>
-                                    <option value="less">元の値より小さい</option>
-                                    <option value="greater">元の値より大きい</option>
-                                </select>
-                            </label>
-                            <button id="convert-btn" class="btn-primary px-8">変換実行</button>
-                        </div>
-                    </div>
-                    <p id="fp-guide" class="text-sm text-gray-600 mt-2">0.625 と 0.1 を比べると、誤差が出るのはどちら？</p>
-                </div>
-
+                <p id="fp-guide" class="text-sm text-gray-600">0.625 と 0.1 を比べると、誤差が出るのはどちら？</p>
                 <div id="round-feedback" role="status" hidden></div>
                 <!-- 結果表示エリア -->
                 <div id="conversion-results" data-worked aria-live="polite" class="hidden">
-                    <div id="final-result"></div>
-                    <div id="verification" class="verification float-check"></div>
+                    <div class="float-output">
+                        <div id="final-result"></div>
+                        <div id="verification" class="verification float-check"></div>
+                    </div>
                     <div id="conversion-steps" class="float-steps"></div>
                 </div>
             </div>

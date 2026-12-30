@@ -45,6 +45,9 @@ class DataSizeCalculator {
                 select.add(new Option(name + (['bit','byte'].includes(key) ? '' : step), key, selected, selected));
             }
         }
+        for (const kind of ['image', 'audio', 'video']) {
+            this.setupComparison(document.getElementById(kind + '-result'));
+        }
         this.init();
     }
 
@@ -114,18 +117,44 @@ class DataSizeCalculator {
         document.getElementById('unit-result').classList.remove('hidden');
     }
 
+    setupComparison(result) {
+        // グラフは保存する途中式の外。どちらの入力を変えても大きい方を基準に描き直す。
+        const chart = document.createElement('div');
+        chart.className = 'size-compare';
+        chart.setAttribute('aria-live', 'polite');
+        result.closest('.work-pair').before(chart);
+        let saved;
+        const draw = () => {
+            chart.replaceChildren();
+            if (!saved || result.classList.contains('hidden')) return;
+            const now = BigInt(result.dataset.bits);
+            const max = Number(now > saved ? now : saved);
+            const row = (label, value) => `<div>${label}
+                <meter aria-label="${label}のデータ量（bit）" min="0" max="${max}" value="${Number(value)}"></meter>
+                <strong>${sizeIn(value, 1n, 'byte')}</strong></div>`;
+            chart.innerHTML = row('今回', now) + row('保存', saved);
+        };
+        result.addEventListener('noteschange', event => {
+            saved = event.detail ? BigInt(event.detail.bits) : null;
+            draw();
+        });
+        new MutationObserver(draw).observe(result, {attributes: true, attributeFilter: ['class', 'data-bits']});
+    }
+
     displayMedia(kind, bits, formula, caption) {
         const keys = ['bit', 'byte', 'kb', 'mb', 'gb', 'tb'];
         const show = key => sizeIn(bits, 1n, key);
         const main = keys.filter(key => bits >= sizeUnits[key][1]).at(-1);
         document.getElementById(kind + '-formula').innerHTML = `<div class="code-block">${formula}</div>`;
         document.getElementById(kind + '-result-display').innerHTML = `
-            <div class="base-box">${show(main)}</div>
-            <p class="media-total">${show('bit')} = ${show('byte')}</p>
+            <div class="base-box">${show('byte')}</div>
+            <p class="media-total">${show('bit')}${['bit','byte'].includes(main) ? '' : ' = ' + show(main)}</p>
             <p>${caption}</p>
             <details class="unit-list"><summary>別の単位で確かめる</summary>
             ${keys.slice(2).map(k => `<p>${show(k)}</p>`).join('')}</details>`;
-        document.getElementById(kind + '-result').classList.remove('hidden');
+        const output = document.getElementById(kind + '-result');
+        output.dataset.bits = String(bits);
+        output.classList.remove('hidden');
     }
 
     calculateImage() {
@@ -168,11 +197,11 @@ class DataSizeCalculator {
         const sampleBits = BigInt(depth * channels);
         const bits = time.count * sampleBits;
         const perSecond = BigInt(rate) * sampleBits;
+        const durationStep = time.duration === '1' ? '' : `<strong>${time.duration}秒分</strong>　${perSecond.toLocaleString('ja-JP')} × ${time.duration} = ${sizeIn(bits, 1n, 'bit')}<br>`;
         this.displayMedia('audio', bits, `
             <strong>1秒分</strong>　標本化周波数 × 量子化ビット数 × チャンネル数<br>
             ${rate.toLocaleString('ja-JP')} × ${depth} × ${channels} = ${sizeIn(perSecond, 1n, 'bit')}<br>
-            <strong>${time.duration}秒分</strong>　${perSecond.toLocaleString('ja-JP')} × ${time.duration} = ${sizeIn(bits, 1n, 'bit')}<br>
-            ${bits.toLocaleString('ja-JP')} ÷ 8 = ${sizeIn(bits, 1n, 'byte')}`,
+            ${durationStep}${bits.toLocaleString('ja-JP')} ÷ 8 = ${sizeIn(bits, 1n, 'byte')}`,
             `${rate / 1000} kHz（${rate.toLocaleString('ja-JP')} Hz）、${depth} bit、${channels} ch。1チャンネルあたり ${time.display} 標本。`);
     }
 

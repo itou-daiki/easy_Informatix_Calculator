@@ -408,6 +408,8 @@ ${temp}₂ = ${positive}₁₀<br>
         const { min, max, mode, expression, result, stored, overflow } = current;
         const topWeight = signed ? min : 2 ** (bits - 1);
         const lower = parseInt(sum.bits.slice(1) || '0', 2);
+        // 全行を一の位から4桁ずつ同じ位置で区切る。コピーした値に空白は含めない。
+        const grouped = word => word.replace(/([01])(?=(?:[01]{4})+$)/g, '<span>$1</span>');
         const negation = subtract ? `
             <p class="mb-2"><strong>引く数を反転して 1 を加える</strong><br>
                 B の <code>${binaryB}</code> を反転すると <code>${this.getOnesComplement(binaryB)}</code>。
@@ -435,10 +437,10 @@ ${temp}₂ = ${positive}₁₀<br>
                 <table class="signed-sum${signed ? ' with-sign' : ''}${bits > 10 ? ' wide-word' : ''}">
                     <caption>${mode}${bits}ビットの筆算（右から左へ）</caption>
                     <tbody>
-                        <tr class="carry-in"><th scope="row">右からの繰り上がり</th><td></td><td><code>${sum.incoming}</code></td></tr>
-                        <tr><th scope="row">値 A</th><td></td><td><code>${binaryA}</code></td></tr>
-                        <tr><th scope="row">${subtract ? `−B の下位${bits}桁` : '値 B'}</th><td>＋</td><td><code>${addend}</code></td></tr>
-                        <tr><th scope="row">下位${bits}ビット</th><td>＝</td><td><code>${sum.bits}</code></td></tr>
+                        <tr class="carry-in"><th scope="row">右からの繰り上がり</th><td></td><td><code>${grouped(sum.incoming)}</code></td></tr>
+                        <tr><th scope="row">値 A</th><td></td><td><code>${grouped(binaryA)}</code></td></tr>
+                        <tr><th scope="row">${subtract ? `−B の下位${bits}桁` : '値 B'}</th><td>＋</td><td><code>${grouped(addend)}</code></td></tr>
+                        <tr><th scope="row">下位${bits}ビット</th><td>＝</td><td><code>${grouped(sum.bits)}</code></td></tr>
                     </tbody>
                 </table>
                 <div>

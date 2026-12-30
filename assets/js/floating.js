@@ -26,7 +26,9 @@ class FloatingPointConverter {
             });
         });
         input.addEventListener('input', () => {
-            guide.textContent = mode === 2 ? '小数点の右は順に 1/2、1/4、1/8 の位です。' : prompt;
+            guide.textContent = mode === 2 ? '小数点の右は順に 1/2、1/4、1/8 の位です。'
+                : ['0.1', '0.625', ''].includes(input.value.trim()) ? prompt
+                : '仮数部に残す最後の桁と、その右の桁に注目しよう。';
         });
     }
 
@@ -70,8 +72,7 @@ class FloatingPointConverter {
         const outcome = { equal: '元の値と同じ', greater: '元の値より大きい', less: '元の値より小さい' };
         const final = document.getElementById('final-result');
         final.innerHTML = `<p class="float-origin"><strong>${spec.name}（${width}ビット）</strong> 入力 ${input}（${base}進数）</p>
-            <div class="float-bits font-mono"><span>${sign}</span> <span>${e}</span> <span>${f.replace(/(.{8})(?=.)/g, '<b>$1</b><wbr>')}</span></div>
-            <p class="float-key">符号 1桁 ／ 指数 ${spec.exponentBits}桁 ／ 仮数 ${spec.mantissaBits}桁</p>`;
+            <div class="float-bits font-mono"><span data-field="符号">${sign}</span> <span data-field="指数部・${e.length}桁">${e}</span> <span data-field="仮数部・${f.length}桁">${f.replace(/(.{4})(?=.)/g, '<b>$1</b><wbr>')}</span></div>`;
         const verification = document.getElementById('verification');
         verification.innerHTML = `<strong>${outcome[result.direction]}</strong>`;
         for (const [label, number] of [['元の値（10進数）', source], ['変換後の値（10進数）', value], ['絶対誤差', error]]) {
@@ -96,7 +97,7 @@ class FloatingPointConverter {
             const expanded = point <= 0 ? '0.' + '0'.repeat(-point) + digits
                 : digits.length > point ? digits.slice(0, point) + '.' + digits.slice(point)
                 : digits.padEnd(point, '0');
-            const expansion = Math.abs(power) <= 64 && expanded.length <= 36 ? expanded + ' → ' : '';
+            const expansion = power !== 0 && Math.abs(power) <= 64 && expanded.length <= 36 ? expanded + ' → ' : '';
             magnitude = expansion + binary + ' × 2^(' + power + ')';
             if (!result.finiteBinary) magnitude += '（循環）';
             else if (binary.includes('…')) magnitude += '（有限小数の一部を省略）';
@@ -122,7 +123,17 @@ class FloatingPointConverter {
             heading.textContent = title;
             const p = document.createElement('p');
             p.textContent = text;
-            row.append(heading, p);
+            row.append(heading);
+            if (text === choice && !exact) {
+                const track = document.createElement('div');
+                track.className = 'round-track';
+                track.innerHTML = `<span>残す末尾<b>${result.lastBit}</b></span>
+                    <span>次の桁<b>${result.nextBit}</b></span>
+                    <span>その右<strong>${result.tie ? '全て0' : '1あり'}</strong></span>
+                    <span>丸め後の末尾<b>${f.at(-1)}</b></span>`;
+                row.append(track);
+            }
+            row.append(p);
             list.append(row);
         }
         document.getElementById('conversion-results').classList.remove('hidden');

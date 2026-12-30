@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>シフト演算学習</title>
     <meta name="description" content="ビットシフト演算を学習。左シフト・右シフトの仕組みを視覚的に理解できます。">
+    <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
     <script src="assets/js/initial-tab.js"></script>
 </head>
@@ -119,50 +120,31 @@
             <!-- シフト演算体験タブ -->
             <div data-tab-content="experience" class="hidden">
                 <div class="card">
-                    <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">シフト演算体験</h2>
-
-                    <!-- 入力セクション -->
-                    <div class="grid md:grid-cols-3 gap-4 mb-8">
-                        <div>
-                            <label for="shift-number" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">数値
-                                (0-255)</label>
-                            <input type="number" id="shift-number" min="0" max="255" value="10" class="input-field">
-                        </div>
-                        <div>
-                            <label for="shift-type" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">演算タイプ</label>
-                            <select id="shift-type" class="input-field">
-                                <option value="left">左シフト (&lt;&lt;)</option>
-                                <option value="right">右シフト (>>)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="shift-amount" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">シフト量
-                                (1-7)</label>
-                            <input type="number" id="shift-amount" min="1" max="7" value="1" class="input-field">
-                        </div>
+                    <div class="shift-head">
+                        <h2>8ビットのシフト</h2>
+                        <div class="trial-actions"></div>
                     </div>
-
-                    <!-- ステップ解説 -->
-                    <div class="space-y-6" id="shift-results">
-                        <div class="step-card">
-                            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ1: 元の数値を2進数で表現</h3>
+                    <div class="shift-fields">
+                        <label>値（0〜255）
+                            <input type="number" id="shift-number" min="0" max="255" value="10" class="input-field">
+                        </label>
+                        <label>方向
+                            <select id="shift-type" class="input-field">
+                                <option value="left">左へ</option>
+                                <option value="right">右へ</option>
+                            </select>
+                        </label>
+                        <label>桁数（1〜7）
+                            <input type="number" id="shift-amount" min="1" max="7" value="1" class="input-field">
+                        </label>
+                    </div>
+                    <div id="shift-results" data-worked>
+                        <div class="shift-ledger">
                             <div id="step1-content"></div>
-                        </div>
-
-                        <div class="step-card">
-                            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ2: シフト演算の実行</h3>
-                            <div id="step2-content"></div>
-                        </div>
-
-                        <div class="step-card">
-                            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ3: ビット移動の可視化</h3>
-                            <div id="step3-content"></div>
-                        </div>
-
-                        <div class="step-card">
-                            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ステップ4: 結果の確認</h3>
                             <div id="step4-content"></div>
                         </div>
+                        <div id="step3-content"></div>
+                        <div id="step2-content" class="shift-math"></div>
                     </div>
                 </div>
             </div>

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>論理演算学習</title>
     <meta name="description" content="AND, OR, NOT, XOR, NAND, NORなどの論理演算を学習。真理値表とビット演算を理解できます。">
+    <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
     <script src="assets/js/initial-tab.js"></script>
 </head>
@@ -219,36 +220,36 @@
         <!-- 計算ツールタブ -->
         <div data-tab-content="calculator" class="hidden">
             <div class="card">
-                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">論理演算計算ツール</h2>
+                <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white">2進数の論理演算</h2>
 
-                <div class="mb-8">
-                    <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">ビット列での計算</h3>
-                    <div class="grid md:grid-cols-2 gap-6 mb-6">
-                        <div>
-                            <label for="value-a" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（2進数、1〜8ビット）</label>
-                            <input type="text" id="value-a" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
-                                value="11001100">
+                <div class="logic-task">
+                    <div class="logic-controls">
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="value-a" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値A（1〜8桁）</label>
+                                <input type="text" id="value-a" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
+                                    value="1100">
+                            </div>
+                            <div>
+                                <label for="value-b" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（1〜8桁）</label>
+                                <input type="text" id="value-b" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
+                                    value="1010">
+                            </div>
                         </div>
-                        <div>
-                            <label for="value-b" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">値B（2進数、1〜8ビット）</label>
-                            <input type="text" id="value-b" data-output="calc-result" data-submit="calc-btn" class="input-field font-mono" placeholder="00000000"
-                                value="10101010">
+
+                        <div class="mb-6">
+                            <label for="operation" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算</label>
+                            <select id="operation" data-output="calc-result" data-submit="calc-btn" class="input-field">
+                                <option value="and">AND（論理積）</option>
+                                <option value="or">OR（論理和）</option>
+                                <option value="xor">XOR（排他的論理和）</option>
+                                <option value="nand">NAND（否定論理積）</option>
+                                <option value="nor">NOR（否定論理和）</option>
+                            </select>
                         </div>
+
+                        <button id="calc-btn" class="btn-primary mb-6">計算実行</button>
                     </div>
-
-                    <div class="mb-6">
-                        <label for="operation" class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">演算を選択</label>
-                        <select id="operation" data-output="calc-result" data-submit="calc-btn" class="input-field">
-                            <option value="and">AND（論理積）</option>
-                            <option value="or">OR（論理和）</option>
-                            <option value="xor">XOR（排他的論理和）</option>
-                            <option value="nand">NAND（否定論理積）</option>
-                            <option value="nor">NOR（否定論理和）</option>
-                        </select>
-                    </div>
-
-                    <button id="calc-btn" class="btn-primary mb-6">計算実行</button>
-
                     <div id="calc-result" aria-live="polite" class="hidden">
                         <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">計算結果</h3>
                         <div id="result-display"></div>

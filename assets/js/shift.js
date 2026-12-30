@@ -2,18 +2,6 @@
 
 class ShiftCalculator {
     constructor() {
-        this.number = 10;
-        this.shiftAmount = 1;
-        this.shiftType = 'left';
-        this.init();
-    }
-
-    init() {
-        this.setupEventListeners();
-        this.calculate();
-    }
-
-    setupEventListeners() {
         const numberInput = document.getElementById('shift-number');
         const shiftAmount = document.getElementById('shift-amount');
         const shiftType = document.getElementById('shift-type');
@@ -35,6 +23,16 @@ class ShiftCalculator {
         numberInput.addEventListener('input', update);
         shiftAmount.addEventListener('input', update);
         shiftType.addEventListener('change', update);
+        update();
+
+        // 保存した図もその図の幅と向きで追跡できるよう、選択は各表の中で完結させる。
+        document.querySelector('[data-tab-content="experience"]').addEventListener('click', e => {
+            const bit = e.target.closest('.shift-bits button');
+            if (!bit) return;
+            const table = bit.closest('table');
+            const index = Number(bit.dataset.index);
+            this.trace(table, bit.getAttribute('aria-pressed') === 'true' ? -1 : index);
+        });
     }
 
     calculate() {
@@ -57,12 +55,12 @@ class ShiftCalculator {
         const math = left ? `${this.number} × ${factor} = ${rawResult}`
             : `${this.number} ÷ ${factor} = ${result} 余り ${this.number % factor}`;
         document.getElementById('step1-content').innerHTML =
-            `<strong>${this.number} → <code>${NumberFormatter.toBinary(this.number, 8)}</code></strong>（符号なし8ビット）`;
+            `移動前 <strong>${this.number}</strong><code>${NumberFormatter.toBinary(this.number, 8)}</code>`;
+        document.getElementById('step4-content').innerHTML =
+            `${operation}へ ${this.shiftAmount} 桁 <strong>${result}</strong><code>${NumberFormatter.toBinary(result, 8)}</code>`;
         document.getElementById('step2-content').innerHTML = `
-            <p>${operation}に ${this.shiftAmount} 桁ずらすと、<strong>${math}</strong>。</p>
-            ${overflow ? `<p>8ビットで桁あふれ。下位8桁の値は <strong>${result}</strong> です。</p>` : ''}`;
-        document.getElementById('step4-content').innerHTML = `
-            <p class="shift-answer"><code>${NumberFormatter.toBinary(result, 8)}</code> → <strong>${result}</strong>（10進数）</p>`;
+            <p><strong>${math}</strong></p>
+            ${overflow ? `<p class="lost-weight">8ビットで桁あふれ。下位8桁の値は <strong>${result}</strong> です。</p>` : ''}`;
     }
 
     displayBitVisualization(result) {
@@ -70,19 +68,47 @@ class ShiftCalculator {
         const amount = this.shiftAmount;
         const before = NumberFormatter.toBinary(this.number, 8);
         const after = NumberFormatter.toBinary(result, 8);
+        const offset = left ? -amount : amount;
         const lost = left ? before.slice(0, amount) : before.slice(-amount);
-        const edge = (i, start) => start ? i < amount : i >= 8 - amount;
-        const row = (name, bits, atStart, style) => `<tr><th scope="row">${name}</th>
-            ${[...bits].map((bit, i) => `<td class="${edge(i, atStart) ? style : ''}">${bit}</td>`).join('')}</tr>`;
+        const missing = i => i < 0 || i >= 8;
+        const paths = [...before].map((bit, i) => {
+            if (missing(i + offset)) return '';
+            const x = 50 + 100 * i;
+            const end = x + 100 * offset;
+            return `<path data-from="${i}" class="line-${bit}"
+                d="M${x} 0 C${x} 31 ${end} 41 ${end} 72 M${end-9} 62 L${end} 72 L${end+9} 62"/>`;
+        });
+        const discarded = parseInt(lost, 2);
+        const why = left ? `外れた分は ${discarded} × 256 = ${discarded * 256}。` : `外れた部分は余りの ${discarded} です。`;
         document.getElementById('step3-content').innerHTML = `
-            <table class="shift-bits">
-                <thead><tr><th>桁</th>${[7,6,5,4,3,2,1,0].map(i => `<th scope="col">${i}</th>`).join('')}</tr></thead>
-                <tbody>${row('前', before, left, 'lost-bit')}${row('後', after, !left, 'fill-bit')}</tbody>
+            <table class="shift-bits" data-offset="${offset}">
+                <thead><tr><th>位</th>${[...before].map((_,i)=>`<th scope="col">${2 ** (7-i)}</th>`).join('')}</tr></thead>
+                <tbody>
+                    <tr><th scope="row">前</th>${[...before].map((bit,i)=>`
+                        <td class="${missing(i+offset) ? 'lost-bit' : ''}"><button type="button" data-index="${i}"
+                            aria-label="${2 ** (7-i)}の位の ${bit} を追う" aria-pressed="false">${bit}</button></td>`).join('')}</tr>
+                    <tr aria-hidden="true"><td></td><td colspan="8">
+                        <svg viewBox="0 0 800 76" preserveAspectRatio="none">${paths.join('')}</svg>
+                    </td></tr>
+                    <tr><th scope="row">後</th>${[...after].map((bit,i)=>`<td class="${missing(i-offset) ? 'fill-bit' : ''}">${bit}</td>`).join('')}</tr>
+                </tbody>
             </table>
-            <p>${left ? '左' : '右'}端の <code class="lost-bit">${lost}</code> が外れ、${left ? '右' : '左'}端に
-                <code class="fill-bit">${'0'.repeat(amount)}</code> が入ります。</p>
-            <p>${left ? `外れた部分は ${parseInt(lost, 2)} × 256 = ${parseInt(lost, 2) * 256} の分です。`
-                : `外れた部分を10進数で読むと、余りの ${parseInt(lost, 2)} です。`}</p>`;
+            <p class="trace" aria-live="polite">「前」の数字を選ぶと、移動先を追えます。</p>
+            <p class="shift-edges">${left ? '左' : '右'}端の <code class="lost-bit">${lost}</code> が外れ、${left ? '右' : '左'}端に
+                <code class="fill-bit">${'0'.repeat(amount)}</code> が入ります。${why}</p>`;
+    }
+
+    trace(table, index) {
+        const dest = index + Number(table.dataset.offset);
+        const buttons = table.querySelectorAll('button');
+        buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(index === i)));
+        table.querySelectorAll('[data-from]').forEach(path =>
+            path.classList.toggle('traced', Number(path.dataset.from) === index));
+        const after = table.rows[3].cells;
+        Array.from(after).forEach((cell,i) => cell.classList.toggle('traced', index >= 0 && i > 0 && i === dest+1));
+        const description = dest < 0 || dest > 7 ? '8ビットの枠から外れます。' : `${2 ** (7-dest)}の位へ移ります。`;
+        table.nextElementSibling.textContent = index < 0 ? '「前」の数字を選ぶと、移動先を追えます。'
+            : `${2 ** (7-index)}の位の ${buttons[index].textContent} は、${description}`;
     }
 }
 

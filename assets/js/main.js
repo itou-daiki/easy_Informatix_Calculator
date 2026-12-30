@@ -69,6 +69,9 @@ class TabManager {
         // すべてのタブボタンを取得
         const tabButtons = document.querySelectorAll('[data-tab]');
 
+        // 一覧の図からは対応する体験へ。読み込み中に押されたタブを優先する。
+        const initial = document.querySelector('[data-initial-tab]') ||
+            Array.from(tabButtons).find(button => button.dataset.tab === location.hash.slice(1));
         tabButtons.forEach(button => {
             button.setAttribute('aria-pressed', String(button.classList.contains('tab-button-active')));
             const activate = () => {
@@ -104,7 +107,7 @@ class TabManager {
                 });
             };
             button.addEventListener('click', activate);
-            if (button.hasAttribute('data-initial-tab')) {
+            if (button === initial) {
                 button.removeAttribute('data-initial-tab');
                 activate();
             }
@@ -365,7 +368,11 @@ function mountCalculationNotes() {
         const keep = document.createElement('button');
         keep.className = 'btn-secondary';
         keep.type = 'button';
-        keep.textContent = 'この計算を残して比べる';
+        const nameKeepButton = replacing => {
+            keep.setAttribute('aria-label', replacing ? '今回の計算に入れ替える' : 'この計算を残して比べる');
+            keep.innerHTML = replacing ? '<span>今回の計算に</span>入れ替える' : '<span>この計算を</span>残して比べる';
+        };
+        nameKeepButton(false);
         const memo = document.createElement('details');
         memo.hidden = true;
         const label = document.createElement('summary');
@@ -394,13 +401,13 @@ function mountCalculationNotes() {
         };
         keep.addEventListener('click', () => {
             if (!result.getClientRects().length) return;
-            const fields = id === 'shift-results'
-                ? [document.getElementById('shift-number'),document.getElementById('shift-type'),document.getElementById('shift-amount')]
-                : [...document.querySelectorAll('[data-output="'+id+'"]')];
-            const inputs = fields.filter(el=>!['radio','checkbox'].includes(el.type)||el.checked)
-                .map(el=>(el.labels?.[0]?.innerText.trim()||el.getAttribute('aria-label')||'入力')+'　'+
-                    (el.selectedOptions?.[0]?.textContent||el.value));
-            label.textContent = paired ? '残した計算' : '残した計算　'+inputs.join(' ／ ');
+            label.textContent = '残した計算';
+            if (!paired) {
+                const fields = document.querySelectorAll('[data-output="'+id+'"]');
+                const inputs = [...fields].map(el =>
+                    (el.labels?.[0]?.innerText.trim() || '入力') + '　' + (el.selectedOptions?.[0]?.textContent || el.value));
+                label.textContent += '　' + inputs.join(' ／ ');
+            }
             // 入れ替えのとき、前々回と比較した行を保存しないよう先に更新する。
             result.dispatchEvent(new CustomEvent('noteschange', { detail: { ...result.dataset } }));
             // 表や指数の書式を残し、現在の結果と同じIDや読み上げ領域を作らない。
@@ -410,12 +417,12 @@ function mountCalculationNotes() {
             value.replaceChildren(...copy.childNodes);
             tools.hidden = memo.hidden = false;
             memo.open = true;
-            keep.textContent = '今回の計算に入れ替える';
+            nameKeepButton(true);
         });
         clear.onclick = () => {
             memo.hidden = true;
             label.textContent = value.textContent = '';
-            keep.textContent = 'この計算を残して比べる';
+            nameKeepButton(false);
             result.dispatchEvent(new CustomEvent('noteschange'));
             sync();
             if (!keep.hidden) keep.focus();

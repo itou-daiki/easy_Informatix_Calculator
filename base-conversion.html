@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>基数変換学習</title>
     <meta name="description" content="n進数からm進数への変換を学習。位取り記数法を用いた計算過程を可視化します。">
+    <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
     <script src="assets/js/initial-tab.js"></script>
 </head>
@@ -244,7 +245,7 @@
 
                     <div>
                         <h4 class="text-lg font-bold mb-2 text-gray-900 dark:text-white">10進数 → n進数</h4>
-                        <p class="text-gray-700 dark:text-gray-300 mb-2">変換先の基数で割り算を繰り返します。</p>
+                        <p class="text-gray-700 dark:text-gray-300 mb-2">変換先で割り算を繰り返します。</p>
                         <div class="code-block">
                             例: 11₁₀ → 2進数<br>
                             11 ÷ 2 = 5 余り 1<br>
@@ -261,40 +262,42 @@
         <!-- 基数変換体験タブ -->
         <div data-tab-content="converter" class="hidden">
             <div class="card">
-                <h2>基数変換体験</h2>
+                <h2>数の表し方を変える</h2>
                 <p class="trial-guide">15 を2進数に変換して計算を残そう。次に 16 を入れると、どの桁が変わる？</p>
 
                 <!-- 入力セクション -->
-                <div class="base-fields grid md:grid-cols-3 gap-6 mb-4">
-                    <div>
-                        <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値（例 15、0.625）</label>
-                        <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 15" value="15">
+                <div class="base-controls">
+                    <div class="base-fields grid md:grid-cols-3 gap-6 mb-4">
+                        <div>
+                            <label for="input-value" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">入力値</label>
+                            <input type="text" id="input-value" data-output="conversion-result" data-submit="convert-base-btn" class="input-field" placeholder="例: 15" value="15">
+                        </div>
+                        <div>
+                            <label for="from-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元</label>
+                            <select id="from-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
+                                <option value="2">2進数</option>
+                                <option value="8">8進数</option>
+                                <option value="10" selected>10進数</option>
+                                <option value="16">16進数</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="to-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換先</label>
+                            <select id="to-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
+                                <option value="2" selected>2進数</option>
+                                <option value="8">8進数</option>
+                                <option value="10">10進数</option>
+                                <option value="16">16進数</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label for="from-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換元の基数</label>
-                        <select id="from-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
-                            <option value="2">2進数</option>
-                            <option value="8">8進数</option>
-                            <option value="10" selected>10進数</option>
-                            <option value="16">16進数</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="to-base" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">変換先の基数</label>
-                        <select id="to-base" data-output="conversion-result" data-submit="convert-base-btn" class="input-field">
-                            <option value="2" selected>2進数</option>
-                            <option value="8">8進数</option>
-                            <option value="10">10進数</option>
-                            <option value="16">16進数</option>
-                        </select>
-                    </div>
-                </div>
 
-                <div class="trial-actions">
-                    <label>変換先の予想（任意）
-                        <input id="base-guess" type="text" class="input-field font-mono" autocomplete="off" spellcheck="false" placeholder="2進数で入力">
-                    </label>
-                    <button id="convert-base-btn" class="btn-primary">変換実行</button>
+                    <div class="trial-actions">
+                        <label>予想（任意）
+                            <input id="base-guess" type="text" class="input-field font-mono" autocomplete="off" spellcheck="false" placeholder="2進数で入力">
+                        </label>
+                        <button id="convert-base-btn" class="btn-primary">変換実行</button>
+                    </div>
                 </div>
                 <div id="base-feedback" role="status" hidden></div>
                 <div id="conversion-result" aria-live="polite" data-worked class="hidden">

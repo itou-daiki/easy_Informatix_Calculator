@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>データ量学習</title>
     <meta name="description" content="データの単位変換、画像・音声・動画のデータ量計算を学習できます。">
+    <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
     <script src="assets/js/initial-tab.js"></script>
 </head>
@@ -236,14 +237,14 @@
 
                 <div class="grid md:grid-cols-4 gap-6 mb-6">
                     <div>
-                        <label for="audio-rate" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">サンプリングレート</label>
+                        <label for="audio-rate" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">標本化周波数</label>
                         <select id="audio-rate" data-output="audio-result" data-submit="calc-audio-btn" class="input-field">
-                            <option value="8000">8kHz (電話品質)</option>
-                            <option value="16000">16kHz (音声認識)</option>
-                            <option value="22050">22.05kHz (低品質)</option>
-                            <option value="44100" selected>44.1kHz (CD品質)</option>
-                            <option value="48000">48kHz (DVD品質)</option>
-                            <option value="96000">96kHz (高品質)</option>
+                            <option value="8000">8 kHz</option>
+                            <option value="16000">16 kHz</option>
+                            <option value="22050">22.05 kHz</option>
+                            <option value="44100" selected>44.1 kHz</option>
+                            <option value="48000">48 kHz</option>
+                            <option value="96000">96 kHz</option>
                         </select>
                     </div>
                     <div>
@@ -258,13 +259,13 @@
                     <div>
                         <label for="audio-channels" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">チャンネル</label>
                         <select id="audio-channels" data-output="audio-result" data-submit="calc-audio-btn" class="input-field">
-                            <option value="1">モノラル (1ch)</option>
-                            <option value="2" selected>ステレオ (2ch)</option>
-                            <option value="6">5.1ch</option>
+                            <option value="1">1ch モノラル</option>
+                            <option value="2" selected>2ch ステレオ</option>
+                            <option value="6">5.1ch（6ch）</option>
                         </select>
                     </div>
                     <div>
-                        <label for="audio-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒、小数可）</label>
+                        <label for="audio-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒）</label>
                         <input type="number" id="audio-duration" data-output="audio-result" data-submit="calc-audio-btn" class="input-field" value="60" min="0" step="any">
                     </div>
                 </div>
@@ -294,31 +295,30 @@
                     <div>
                         <label for="video-resolution" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">解像度</label>
                         <select id="video-resolution" data-output="video-result" data-submit="calc-video-btn" class="input-field">
-                            <option value="640,480">VGA (640×480)</option>
-                            <option value="1280,720">HD (1280×720)</option>
-                            <option value="1920,1080" selected>Full HD (1920×1080)</option>
-                            <option value="3840,2160">4K (3840×2160)</option>
+                            <option value="640,480">640×480</option>
+                            <option value="1280,720">1280×720</option>
+                            <option value="1920,1080" selected>1920×1080</option>
+                            <option value="3840,2160">3840×2160</option>
                         </select>
                     </div>
                     <div>
                         <label for="video-depth" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">色深度</label>
                         <select id="video-depth" data-output="video-result" data-submit="calc-video-btn" class="input-field">
-                            <option value="24" selected>24bit (フルカラー)</option>
-                            <option value="30">30bit (10bit色)</option>
+                            <option value="24" selected>24 bit</option>
+                            <option value="30">30 bit</option>
                         </select>
                     </div>
                     <div>
-                        <label for="video-fps" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">フレームレート
-                            (fps)</label>
+                        <label for="video-fps" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">フレームレート</label>
                         <select id="video-fps" data-output="video-result" data-submit="calc-video-btn" class="input-field">
-                            <option value="24">24fps (映画)</option>
-                            <option value="30" selected>30fps (標準)</option>
-                            <option value="60">60fps (高品質)</option>
-                            <option value="120">120fps (超高品質)</option>
+                            <option value="24">24 fps</option>
+                            <option value="30" selected>30 fps</option>
+                            <option value="60">60 fps</option>
+                            <option value="120">120 fps</option>
                         </select>
                     </div>
                     <div>
-                        <label for="video-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒、小数可）</label>
+                        <label for="video-duration" class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">時間（秒）</label>
                         <input type="number" id="video-duration" data-output="video-result" data-submit="calc-video-btn" class="input-field" value="10" min="0" step="any">
                     </div>
                 </div>

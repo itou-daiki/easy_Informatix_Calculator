@@ -10,12 +10,20 @@ function divisionSteps(value, base) {
     return steps;
 }
 
-function digitHint(guess, expected, base, steps) {
-    if (!guess || guess === expected) return '';
+function integerDigits(input) {
+    return input.replace(/^[+-]/, '').split('.')[0] || '0';
+}
+
+function digitHint(input, expected, base, steps, sign) {
+    if (!input) return '';
     const allowed = '0123456789ABCDEF'.slice(0, base);
-    if (guess.length > 64 || ![...guess].every(d => allowed.includes(d))) {
+    const trial = readRatio(input, base);
+    if (!trial || input.replace(/[.+-]/g, '').length > 64) {
         return `${base}進数の予想には半角の ${allowed} を64桁以内で使おう。`;
     }
+    if (trial.sign !== sign) return '元の数の符号を確かめよう。';
+    if (trial.n % trial.d) return '整数を変換すると、小数部分は 0 になります。';
+    const guess = integerDigits(input);
     if (guess.replace(/^0+(?=.)/, '') === expected) return '';
     const reversed = guess === [...expected].reverse().join('');
     for (let i = 0; i < expected.length; i++) {
@@ -28,6 +36,21 @@ function digitHint(guess, expected, base, steps) {
     }
     const position = guess.replace(/^0+/, '').length;
     return `右から${position}桁目を見直そう。${base === 10 ? '重みの合計を超えていないかな？' : '商が 0 になったら割り算は終わりです。'}`;
+}
+
+// プレーンテキストで選択したときも、指数や基数を値の桁と区別する。
+function superscript(power) {
+    return String(power).replace(/\d/g, digit => '⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]);
+}
+
+function placeTerms(digits, base) {
+    return [...digits].map((digit, i) => `${parseInt(digit, base)}×${BigInt(base) ** BigInt(digits.length - 1 - i)}`);
+}
+
+function placeCheck(terms, decimal) {
+    const sum = terms.join(' + ');
+    const expression = decimal.startsWith('-') ? `-(${sum})` : sum;
+    return `<p class="place-check">${expression} = <strong>${decimal}</strong></p>`;
 }
 
 function placeTable(digits, base, decimal, previous = null) {
@@ -48,7 +71,7 @@ function placeTable(digits, base, decimal, previous = null) {
         groups.push(`<table class="place-table">
             <caption>${heading}</caption>
             <tbody>
-                <tr><th scope="row">${compact ? '重み' : '桁'}</th>${cells(i => `${base}<sup>${i}</sup>`)}</tr>
+                <tr><th scope="row">${compact ? '重み' : '桁'}</th>${cells(i => `${base}<sup>${superscript(i)}</sup>`)}</tr>
                 ${compact ? '' : `<tr><th scope="row">重み</th>${cells(weight)}</tr>`}
                 ${previous ? row('前', previous.digits, 'data-comparison') : ''}
                 ${row(previous ? '今回' : '値', digits)}
@@ -56,8 +79,7 @@ function placeTable(digits, base, decimal, previous = null) {
         </table>`);
         high = low - 1;
     }
-    const terms = [...digits].map((digit, i) => `${parseInt(digit, base)}×${weight(digits.length - 1 - i)}`);
-    const check = `<p class="place-check">${terms.join(' + ')} = <strong>${decimal}</strong></p>`;
+    const check = placeCheck(placeTerms(digits, base), decimal);
     return `<div class="overflow-x-auto places">${groups.join('')}</div>` +
         (width > 8 ? `<details class="place-proof"><summary>各桁の重みを足して検算</summary>${check}</details>` : check);
 }
@@ -80,6 +102,11 @@ function divisionTable(steps, base) {
         <tbody>${rows}</tbody>
     </table>
     <p>最初の余りは右端の一の位。次の余りはその左に書きます。</p>`;
+}
+
+function withBase(digits, base, truncated = false) {
+    const subscript = String(base).replace(/\d/g, digit => '₀₁₂₃₄₅₆₇₈₉'[digit]);
+    return `${groupDigits(digits, base)}${truncated ? '…' : ''}<sub>${subscript}</sub>`;
 }
 
 function carryReason(previous, digits, base, decimal) {
@@ -124,8 +151,13 @@ function fractionHint(guess, work, base, d) {
         (integer || '0').replace(/^0+(?=.)/, '') !== work.whole) return '符号と小数点より左の桁を見直そう。';
     for (let i = 0; i < Math.max(tail.length, work.tail.length); i++) {
         if ((tail[i] || '0') === (work.tail[i] || '0')) continue;
-        const row = work.steps[i];
-        if (row) return `小数第${i + 1}位を見直そう。${decimalDigits(row.rest, d)} × ${base} の整数部分は？`;
+        // 途中式は循環を1回だけ載せるので、2周目以降は同じ余りの行を参照する。
+        const { steps, repeat } = work;
+        const index = repeat !== undefined && i >= steps.length && i < work.tail.length
+            ? repeat + (i - repeat) % (steps.length - repeat) : i;
+        const row = steps[index];
+        const again = index === i ? '' : `第${index + 1}位と同じ計算です。`;
+        if (row) return `小数第${i + 1}位を見直そう。${again}${decimalDigits(row.rest, d)} × ${base} の整数部分は？`;
         return work.finite ? `小数第${i + 1}位の前で余りは 0 になります。`
             : `小数第${i + 1}位を見直そう。循環する小数は第12位まで予想しよう。`;
     }
@@ -156,23 +188,22 @@ class BaseConverter {
         button.addEventListener('click', () => this.convert());
         const field = document.getElementById('input-value');
         const from = document.getElementById('from-base');
+        const to = document.getElementById('to-base');
         const guide = document.querySelector('.trial-guide');
         const initial = guide.textContent;
         const updateGuide = () => {
             const example = from.value === '10' ? '15、0.625' : '11、0.101';
             field.placeholder = `例 ${example}`;
-            guide.textContent = field.value.includes('.')
+            this.guess.placeholder = to.value + '進数で入力';
+            guide.textContent = field.value.includes('.') && !/\.0*$/.test(field.value.trim())
                 ? '小数部はどこで終わる？ 循環するときは小数第12位まで、丸めずに予想しよう。'
-                : field.value === '15' && from.value === '10' && document.getElementById('to-base').value === '2'
+                : field.value === '15' && from.value === '10' && to.value === '2'
                     ? initial : '基数を変えると、同じ値をどの桁で表せる？';
         };
         updateGuide();
-        field.addEventListener('input', updateGuide);
-        from.addEventListener('input', updateGuide);
-        document.getElementById('to-base').addEventListener('input', event => {
-            this.guess.placeholder = event.target.value + '進数で入力';
-            updateGuide();
-        });
+        for (const control of [field, from, to]) control.addEventListener('input', updateGuide);
+        // 履歴を戻ると、input イベントなしで pageshow 後に欄が復元されることがある。
+        window.addEventListener('pageshow', () => requestAnimationFrame(updateGuide));
         this.output.addEventListener('noteschange', event => {
             this.previous = event.detail;
             if (!this.output.classList.contains('hidden')) this.displayTarget();
@@ -184,52 +215,55 @@ class BaseConverter {
         const input = document.getElementById('input-value').value.trim().toUpperCase();
         const from = Number(document.getElementById('from-base').value);
         const to = Number(document.getElementById('to-base').value);
-        if (input.includes('.') || /^[+-]/.test(input)) {
-            this.convertFraction(input, from, to, reveal);
+        const ratio = readRatio(input, from);
+        if (!ratio) {
+            const allowed = '0123456789ABCDEF'.slice(0, from);
+            showInputError(this.output.id, `${from}進数は半角の ${allowed} を使い、小数点「.」は1つまでにしてください。`);
             return;
         }
-        const allowed = '0123456789ABCDEF'.slice(0, from);
-        if (!input || ![...input].every(digit => allowed.includes(digit))) {
-            showInputError(this.output.id, `${from}進数は半角の ${allowed} を使ってください。`);
+        const { n, d, sign } = ratio;
+        if (input.replace(/[.+-]/g, '').length > 64 || n > 9007199254740991n * d) {
+            showInputError(this.output.id, '64桁以内、絶対値は10進数で9,007,199,254,740,991までです。');
             return;
         }
-        const decimal = parseInt(input, from);
-        if (!Number.isSafeInteger(decimal) || input.length > 64) {
-            showInputError(this.output.id, '64桁以内で、10進数で 0 〜 9,007,199,254,740,991 の値を入力してください。');
+        // 16、+16、16.0 の途中式は同じ。符号は桁に含めず、絶対値で割る。
+        if (n % d) {
+            this.convertFraction(input, from, to, reveal, ratio);
             return;
         }
-
-        const digits = decimal.toString(to).toUpperCase();
+        const magnitude = Number(n / d);
+        const prefix = sign ? '-' : '';
+        const decimal = prefix + magnitude;
+        const digits = magnitude.toString(to).toUpperCase();
         const guess = this.guess.value.trim().toUpperCase();
-        const hint = digitHint(guess, digits, to, divisionSteps(decimal, to));
+        const hint = digitHint(guess, digits, to, divisionSteps(magnitude, to), sign);
         const explain = to === 10 ? 'どの桁の重みを使って直したか説明しよう。'
             : 'どの桁を直した？ その桁の割り算と余りを使って説明しよう。';
         if (!this.check(hint, reveal, explain)) return;
         Object.assign(this.output.dataset, { decimal, digits, to, kind: 'integer' });
-        document.getElementById('final-base-result').innerHTML = `${groupDigits(input, from)}<sub>${from}</sub> = ${groupDigits(digits, to)}<sub>${to}</sub>`;
-        document.getElementById('step1-base').innerHTML = from === 10 ? '' : placeTable(input, from, decimal);
+        document.getElementById('final-base-result').innerHTML = `${withBase(input, from)} = ${withBase(prefix + digits, to)}`;
+        document.getElementById('step1-base').innerHTML =
+            (sign ? '<p>絶対値の各桁を求め、最後に負の符号を付けます。</p>' : '') +
+            (from === 10 ? '' : placeTable(integerDigits(input), from, decimal));
         this.displayTarget();
         this.output.classList.remove('hidden');
     }
 
-    convertFraction(input, from, to, reveal) {
-        const ratio = readRatio(input, from);
-        if (!ratio || input.replace(/[.+-]/g, '').length > 64 || ratio.n > 9007199254740991n * ratio.d) {
-            showInputError(this.output.id, `${from}進数で64桁以内、小数点は半角の「.」を1つまで使えます。絶対値は10進数で9,007,199,254,740,991までです。`);
-            return;
-        }
+    convertFraction(input, from, to, reveal, ratio) {
         const { n, d, sign } = ratio;
         const work = fractionWork(ratio, to);
         const guess = this.guess.value.trim().toUpperCase();
         if (!this.check(fractionHint(guess, work, to, d), reveal, '小数部のどの掛け算を見直したか説明しよう。')) return;
         Object.assign(this.output.dataset, { kind: 'fraction', digits: work.digits, to, decimal: '' });
         document.getElementById('final-base-result').innerHTML =
-            `${groupDigits(input, from)}<sub>${from}</sub> ${work.finite ? '=' : '≈'} ${groupDigits(work.digits, to)}${work.finite ? '' : '…'}<sub>${to}</sub>`;
+            `${withBase(input, from)} ${work.finite ? '=' : '≈'} ${withBase(work.digits, to, !work.finite)}`;
         const whole = Number(n / d);
         const tail = input.split('.')[1] || '';
         const terms = [...tail].flatMap((v, i) => v === '0' ? [] : [`${parseInt(v, from)}/${BigInt(from) ** BigInt(i + 1)}`]);
         const parts = sign ? '<p>絶対値を変換し、最後に負の符号を付けます。</p>' : '';
-        const check = from !== 10 && terms.length ? `<p class="place-check">${[whole, ...terms].join(' + ')} = ${decimalDigits(n, d)}（10進数）</p>` : '';
+        const check = from === 10 ? '' : placeCheck(
+            [...placeTerms(integerDigits(input), from), ...terms],
+            (sign ? '-' : '') + decimalDigits(n, d) + '（10進数）');
         document.getElementById('step1-base').innerHTML = parts + check;
         document.getElementById('step2-base').innerHTML =
             (whole && to !== 10 ? divisionTable(divisionSteps(whole, to), to) : '') +
@@ -241,7 +275,9 @@ class BaseConverter {
         if (this.output.dataset.kind === 'fraction') return;
         const { digits, to, decimal } = this.output.dataset;
         const base = Number(to);
-        const previous = this.previous?.kind === 'integer' && this.previous.to === to && this.previous.decimal !== decimal ? this.previous : null;
+        const previous = this.previous?.kind === 'integer' && this.previous.to === to &&
+            !decimal.startsWith('-') && !this.previous.decimal.startsWith('-') &&
+            this.previous.decimal !== decimal ? this.previous : null;
         const target = document.getElementById('step2-base');
         if (base === 10) {
             target.innerHTML = '';
@@ -249,7 +285,7 @@ class BaseConverter {
         }
         target.innerHTML = `<div class="integer-work">
             <div>${carryReason(previous, digits, base, Number(decimal))}${placeTable(digits, base, decimal, previous)}</div>
-            <div>${divisionTable(divisionSteps(Number(decimal), base), base)}</div></div>`;
+            <div>${divisionTable(divisionSteps(Math.abs(Number(decimal)), base), base)}</div></div>`;
     }
 
     // 練習問題の初期化
@@ -291,7 +327,9 @@ class BaseConverter {
     showQuizResult(elementId, answer, correct, explanation) {
         let hint = '';
         if (elementId === 'result-q2') {
-            hint = answer ? digitHint(answer, correct, 2, divisionSteps(15, 2)) : '半角の0と1で書こう。';
+            hint = /^[01]+$/.test(answer)
+                ? digitHint(answer, correct, 2, divisionSteps(15, 2), 0)
+                : '半角の0と1で書こう。';
         } else if (answer !== correct) {
             hint = elementId === 'result-q1'
                 ? '右から 1、2、4、8 の位です。1 がある位の重みだけを足そう。'

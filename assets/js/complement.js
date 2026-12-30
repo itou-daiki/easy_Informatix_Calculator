@@ -180,7 +180,18 @@ class ComplementCalculator {
         }
 
         if (decimal < min || decimal > max) {
-            showInputError('complement-result', `${bits}ビットの範囲（${min} ～ ${max}）で入力してください`);
+            // この変換は符号付き。値を変えずに済む最小の幅を示す。
+            for (let width = bits + 1; width <= 16; width++) {
+                const range = wordRange(width, true);
+                if (decimal >= range.min && decimal <= range.max) {
+                    showInputError('complement-result',
+                        `符号付き${bits}ビットの範囲は ${min} ～ ${max} です。「ビット数」を${width}ビットにすると ${decimal} を表せます。`);
+                    return;
+                }
+            }
+            const limit = wordRange(16, true);
+            showInputError('complement-result',
+                `最大の符号付き16ビットでも範囲は ${limit.min} ～ ${limit.max} です。入力値を見直してください。`);
             return;
         }
 

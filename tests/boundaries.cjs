@@ -354,3 +354,128 @@ for (const script of ['main.js', 'complement.js']) {
         assert.ok(await p.isHidden('#calc-mode'));
     });
 }
+
+test('同じ整数の表記を変えても繰り上がりと重みを追い、負の符号まで検算できる', async t => {
+    const p = await open(t, 'base-conversion', 'converter');
+    const enter = async (value, id = 'input-value') => {
+        await p.fill('#' + id, value);
+        await p.press('#' + id, 'Enter');
+    };
+    await enter('+15');
+    await p.getByRole('button', { name: 'この計算を残して比べる' }).click();
+    await p.fill('#input-value', '16.0');
+    await enter('00001', 'base-guess');
+    assert.match(await p.innerText('#base-feedback'), /右から1桁目.*余り/);
+    await enter('10000.0', 'base-guess');
+    assert.match(await p.innerText('#step2-base'), /16の位に.*5桁.*0000/);
+    assert.match(await p.innerText('#step2-base .place-check'), /1×16.*0×1 = 16/);
+    await enter('-16');
+    assert.equal(await p.locator('#step2-base [data-comparison]').count(), 0);
+    await p.selectOption('#from-base', '2');
+    await p.selectOption('#to-base', '10');
+    await enter('-10000');
+    assert.match(await p.innerText('#step1-base'), /1×16.*0×1.*= -16/);
+    assert.doesNotMatch(await p.innerText('#conversion-result'), /小数部分/);
+    await p.selectOption('#from-base', '16');
+    await enter('-1F.A');
+    assert.match(await p.innerText('#step1-base'), /1×16.*15×1.*10\/16.*= -31\.625/);
+    await enter('1F.A');
+    assert.match(await p.innerText('#step1-base'), /1×16.*15×1.*10\/16.*= 31\.625/);
+    // 予想欄と違い、練習問題2は0と1だけを書く。
+    await p.click('[data-tab=quiz]');
+    await enter('1111.0', 'answer-q2');
+    assert.match(await p.innerText('#result-q2'), /0と1/);
+    await enter('1111', 'answer-q2');
+    assert.ok(await p.isVisible('#result-q2 .alert-success'));
+});
+
+test('結果と重みを選択したテキストでも基数と指数を値の桁から区別できる', async t => {
+    const p = await open(t, 'base-conversion', 'converter', 320);
+    const selected = selector => p.locator(selector).first().evaluate(element => {
+        const selection = window.getSelection();
+        selection.selectAllChildren(element);
+        const text = selection.toString();
+        selection.removeAllRanges();
+        return text;
+    });
+    await p.press('#input-value', 'Enter');
+    await p.getByRole('button', { name: 'この計算を残して比べる' }).click();
+    await p.fill('#input-value', '16');
+    await p.press('#input-value', 'Enter');
+    assert.equal(await selected('#final-base-result'), '16₁₀ = 10000₂');
+    assert.equal(await selected('.saved-work .base-equation'), '15₁₀ = 1111₂');
+    assert.equal(await selected('#step2-base .place-table td'), '2⁴');
+    await p.fill('#input-value', '1024');
+    await p.press('#input-value', 'Enter');
+    assert.equal(await selected('#step2-base .place-table td'), '2¹⁰');
+    await p.selectOption('#to-base', '16');
+    await p.fill('#input-value', '0.1');
+    await p.press('#input-value', 'Enter');
+    assert.equal(await selected('#final-base-result'), '0.1₁₀ ≈ 0.199999999999…₁₆');
+});
+
+test('2の補数に変換できない値は必要なビット数を示し、16ビットを超えたら値の訂正を促す', async t => {
+    const p = await open(t, 'complement', 'converter');
+    const error = p.locator('[role=alert]');
+    for (const [n, bits, needed, expected] of [
+        [16, 5, 6, '010000'], [-17, 5, 6, '101111'], [128, 4, 9, '010000000'],
+        [-32768, 8, 16, '1000000000000000']
+    ]) {
+        await p.selectOption('#bit-length', String(bits));
+        await p.fill('#decimal-input', String(n));
+        await p.press('#decimal-input', 'Enter');
+        assert.ok(await p.isHidden('#complement-result'));
+        assert.ok((await error.innerText()).includes('「ビット数」を' + needed + 'ビット'));
+        await p.selectOption('#bit-length', String(needed));
+        assert.ok(await error.isHidden());
+        assert.equal(await p.inputValue('#decimal-input'), String(n));
+        await p.press('#decimal-input', 'Enter');
+        assert.equal(await p.innerText('#complement-result caption code'), expected);
+    }
+    for (const value of ['-32769', '32768']) {
+        await p.fill('#decimal-input', value);
+        await p.press('#decimal-input', 'Enter');
+        assert.match(await error.innerText(), /16ビット.*入力値/);
+        assert.doesNotMatch(await error.innerText(), /17ビット/);
+    }
+});
+
+test('他分野から戻るとブラウザが復元した値、変換先と予想の案内が一致する', async t => {
+    const p = await open(t, 'base-conversion', 'converter');
+    await p.goto(new URL('base-conversion.html#converter', p.url()).href);
+    await p.fill('#input-value', '0.1');
+    await p.selectOption('#to-base', '16');
+    await p.press('#input-value', 'Enter');
+    await p.click('footer a[href="complement.html"]');
+    await p.goBack();
+    await p.waitForSelector('#input-value');
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+    // フォームを復元するかはブラウザに任せ、表示中の条件を基準にする。
+    const guide = await p.innerText('.trial-guide');
+    if (await p.inputValue('#input-value') === '0.1') {
+        assert.match(guide, /小数第12位/);
+        assert.doesNotMatch(guide, /15 を/);
+    } else {
+        assert.equal(await p.inputValue('#input-value'), '15');
+    }
+    assert.equal(await p.getAttribute('#base-guess', 'placeholder'), await p.inputValue('#to-base') + '進数で入力');
+});
+
+test('循環の2周目以降の予想も間違えた桁の掛け算に戻れる', async t => {
+    const p = await open(t, 'base-conversion', 'converter');
+    await p.fill('#input-value', '0.1');
+    for (const [digits, pattern] of [
+        ['0.000110001001', /小数第8位.*0\.8 × 2/],
+        ['0.000110011000', /小数第12位.*0\.8 × 2/],
+        ['0.0001100110011', /第12位まで/]
+    ]) {
+        await p.fill('#base-guess', digits);
+        await p.press('#base-guess', 'Enter');
+        assert.match(await p.innerText('#base-feedback'), pattern);
+        assert.ok(await p.isHidden('#conversion-result'));
+    }
+    await p.fill('#base-guess', '0.000110011001');
+    await p.press('#base-guess', 'Enter');
+    assert.match(await p.innerText('#base-feedback'), /一致/);
+    assert.match(await p.innerText('#step2-base'), /第2位から「0011」が循環/);
+});

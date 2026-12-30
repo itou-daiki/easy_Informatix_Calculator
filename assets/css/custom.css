@@ -367,7 +367,7 @@ footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: .875
     color: var(--deep);
     font: bold clamp(1.35rem, 2.4vw, 1.85rem)/1.5 ui-monospace, Menlo, monospace;
 }
-.base-equation sub { font-size: .65em; }
+.base-equation sub, .places sup { font-size: inherit; vertical-align: baseline; }
 .place-table caption, .division-table caption { text-align: left; font-size: 1.05rem; font-weight: bold; margin-block: .5rem .3rem; }
 .place-table :is(th, td), .division-table :is(th, td) { padding: .12rem .48rem; }
 .place-table th { width: 4rem; }
@@ -540,7 +540,6 @@ summary { cursor: pointer; }
 .base-controls .trial-actions .input-field { width: 11rem; }
 .places { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 .places > table { flex: 1 1 26rem; min-width: 0; table-layout: fixed; }
-.places sup { font-size: .72em; }
 .places table :is(th, td) { padding: .1rem 0; }
 .place-proof summary { color: var(--deep); padding-top: .5rem; }
 .base-equation span { padding-right: .23em; }

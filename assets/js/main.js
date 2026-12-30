@@ -23,95 +23,48 @@ function readInteger(id) {
     return Number.isSafeInteger(value) ? value : NaN;
 }
 
-// 共通ユーティリティ関数
-
-// ダークモード管理
-class ThemeManager {
-    constructor() {
-        this.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        try { this.theme = localStorage.getItem('theme') || this.theme; } catch { /* 保存不可でも使える */ }
-        this.init();
-    }
-
-    init() {
-        if (this.theme === 'dark') {
-            document.documentElement.classList.add('dark');
-        }
-        this.updateToggleButton();
-    }
-
-    toggle() {
-        this.theme = this.theme === 'light' ? 'dark' : 'light';
-        try { localStorage.setItem('theme', this.theme); } catch { /* このページ内で反映 */ }
-        document.documentElement.classList.toggle('dark');
-        this.updateToggleButton();
-    }
-
-    updateToggleButton() {
-        const btn = document.getElementById('theme-toggle');
-        if (btn) {
-            btn.setAttribute('aria-label', this.theme === 'light' ? 'ダークモードへ' : 'ライトモードへ');
-            btn.title = btn.getAttribute('aria-label');
-            btn.innerHTML = this.theme === 'light'
-                ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>'
-                : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>';
-        }
-    }
-}
-
-// タブ管理（改善版）
+// 分野内の表示切替
 class TabManager {
     constructor() {
-        this.init();
-    }
+        const buttons = [...document.querySelectorAll('.lesson-tabs [data-tab]')];
+        if (!buttons.length) return;
+        const panels = document.querySelectorAll('[data-tab-content]');
 
-    init() {
-        // すべてのタブボタンを取得
-        const tabButtons = document.querySelectorAll('[data-tab]');
-
-        // 一覧の図からは対応する体験へ。読み込み中に押されたタブを優先する。
-        const initial = document.querySelector('[data-initial-tab]') ||
-            Array.from(tabButtons).find(button => button.dataset.tab === location.hash.slice(1));
-        tabButtons.forEach(button => {
-            button.setAttribute('aria-pressed', String(button.classList.contains('tab-button-active')));
-            const activate = () => {
-                const tabName = button.getAttribute('data-tab');
-
-                // 同じグループのボタンを取得
-                const parentContainer = button.closest('[id$="-tabs"], .tab-container, main');
-                if (!parentContainer) return;
-
-                const groupButtons = parentContainer.querySelectorAll('[data-tab]');
-                const groupContents = parentContainer.querySelectorAll('[data-tab-content]');
-
-                // すべてのボタンを非アクティブに
-                groupButtons.forEach(btn => {
-                    btn.classList.remove('tab-button-active');
-                    btn.classList.add('tab-button-inactive');
-                    btn.setAttribute('aria-pressed', 'false');
-                });
-
-                // クリックされたボタンをアクティブに
-                button.classList.remove('tab-button-inactive');
-                button.classList.add('tab-button-active');
-                button.setAttribute('aria-pressed', 'true');
-
-                // すべてのコンテンツを非表示に
-                groupContents.forEach(content => {
-                    if (content.getAttribute('data-tab-content') === tabName) {
-                        content.classList.remove('hidden');
-                        content.classList.add('animate-fadeIn');
-                    } else {
-                        content.classList.add('hidden');
-                    }
-                });
-            };
-            button.addEventListener('click', activate);
-            if (button === initial) {
-                button.removeAttribute('data-initial-tab');
-                activate();
+        const select = (name, remember = false) => {
+            for (const button of buttons) {
+                const active = button.dataset.tab === name;
+                button.classList.toggle('tab-button-active', active);
+                button.classList.toggle('tab-button-inactive', !active);
+                button.setAttribute('aria-pressed', String(active));
             }
-        });
+            for (const panel of panels) {
+                panel.classList.toggle('hidden', panel.dataset.tabContent !== name);
+            }
+
+            // 再読込・他分野からの復帰に備え、分野内の切替では履歴を増やさない。
+            if (remember && location.hash !== '#' + name) {
+                try { history.replaceState(history.state, '', '#' + name); }
+                catch { /* 履歴を変更できない環境でもタブは操作できる。 */ }
+            }
+        };
+
+        for (const panel of panels) panel.id = 'panel-' + panel.dataset.tabContent;
+        for (const button of buttons) {
+            button.setAttribute('aria-controls', 'panel-' + button.dataset.tab);
+            button.addEventListener('click', () => select(button.dataset.tab, true));
+        }
+        const restore = () => {
+            const current = buttons.find(button => button.dataset.tab === location.hash.slice(1));
+            select((current || buttons[0]).dataset.tab);
+        };
+        const early = buttons.find(button => button.hasAttribute('data-initial-tab'));
+        if (early) {
+            early.removeAttribute('data-initial-tab');
+            select(early.dataset.tab, true);
+        } else {
+            restore();
+        }
+        window.addEventListener('hashchange', restore);
     }
 }
 
@@ -240,7 +193,6 @@ class NotificationManager {
 
 // ページ読み込み時の初期化
 document.addEventListener('DOMContentLoaded', () => {
-    window.themeManager = new ThemeManager();
     window.progressManager = new ProgressManager();
     window.tabManager = new TabManager(); // タブマネージャーを自動初期化
 
@@ -264,14 +216,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    // テーマ切り替えボタンのイベント
-    const themeToggle = document.getElementById('theme-toggle');
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            window.themeManager.toggle();
-        });
-    }
-
     // スムーズスクロール
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -285,7 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // エクスポート（グローバルスコープで使用可能にする）
-window.ThemeManager = ThemeManager;
 window.ProgressManager = ProgressManager;
 window.TabManager = TabManager;
 window.NumberFormatter = NumberFormatter;

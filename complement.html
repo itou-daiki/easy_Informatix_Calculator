@@ -3,30 +3,33 @@
 
 <head>
     <meta charset="UTF-8">
+    <script src="assets/js/initial-tab.js"></script>
+    <script src="assets/js/dit-theme.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2の補数学習</title>
+    <title>2の補数 | easy Informatix Calculator</title>
     <meta name="description" content="2の補数による負数の表現方法を学習。符号付き整数の仕組みを理解できます。">
     <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
-    <script src="assets/js/initial-tab.js"></script>
+    <link rel="stylesheet" href="assets/css/dit-chrome.css">
 </head>
 
 <body>
     <!-- ヘッダー -->
     <header class="app-bar">
-        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <a data-dit-logo href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer"><img src="assets/dit-lab.svg" alt="Dit-Lab."></a>
         <div class="app-name">
-            <h1>2の補数</h1>
-            <p>負の数を2進数で表し、加算と減算を確かめる</p>
+            <p class="app-title">easy Informatix Calculator</p>
+            <a data-dit-credit="header" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
         </div>
-        <a href="index.html" class="back-link">分野一覧</a>
-        <button id="theme-toggle" aria-label="配色を切り替える"></button>
+        <button type="button" id="theme-toggle" data-dit-theme-toggle aria-label="ダークモード" aria-pressed="false"></button>
     </header>
 
     <main class="container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
         <div class="lesson-tabs">
-            <div class="flex flex-wrap gap-2">
+            <h1>2の補数</h1>
+            <a href="index.html" class="back-link">分野一覧</a>
+            <div role="group" aria-label="2の補数の表示切替">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
                 <button data-tab="converter" class="tab-button tab-button-inactive">変換ツール</button>
                 <button data-tab="calculator" class="tab-button tab-button-inactive">加減算</button>
@@ -276,20 +279,16 @@
 
     <!-- フッター -->
     <footer>
-        <div class="container mx-auto px-4 py-8 text-center">
-            <p class="mb-2 text-gray-600 dark:text-gray-400">2の補数学習</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                <a href="index.html" class="text-primary hover:underline">ホーム</a> |
-                <a href="base-conversion.html" class="text-primary hover:underline">基数変換</a> |
-                <a href="data-size.html" class="text-primary hover:underline">データ量</a> |
-                <a href="logical-operations.html" class="text-primary hover:underline">論理演算</a> |
-                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
-                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数</a>
-            </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
-            </p>
-        </div>
+        <nav aria-label="他の分野">
+            <a href="index.html">分野一覧</a>
+            <a href="base-conversion.html#converter">基数変換</a>
+            <a href="data-size.html#audio">データ量</a>
+            <a href="logical-operations.html#calculator">論理演算</a>
+            <a href="shift-operation.html#experience">シフト演算</a>
+            <a href="floating-point.html#converter">浮動小数点数</a>
+        </nav>
+        <a data-dit-credit="footer" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
+        <p>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.</p>
     </footer>
 
     <script src="assets/js/main.js"></script>

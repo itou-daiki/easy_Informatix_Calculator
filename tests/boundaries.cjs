@@ -446,7 +446,7 @@ test('他分野から戻るとブラウザが復元した値、変換先と予�
     await p.fill('#input-value', '0.1');
     await p.selectOption('#to-base', '16');
     await p.press('#input-value', 'Enter');
-    await p.click('footer a[href="complement.html"]');
+    await p.getByRole('link', { name: '2の補数', exact: true }).click();
     await p.goBack();
     await p.waitForSelector('#input-value');
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));

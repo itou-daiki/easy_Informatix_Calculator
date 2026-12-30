@@ -3,30 +3,33 @@
 
 <head>
     <meta charset="UTF-8">
+    <script src="assets/js/initial-tab.js"></script>
+    <script src="assets/js/dit-theme.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>データ量学習</title>
+    <title>データ量 | easy Informatix Calculator</title>
     <meta name="description" content="データの単位変換、画像・音声・動画のデータ量計算を学習できます。">
     <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
-    <script src="assets/js/initial-tab.js"></script>
+    <link rel="stylesheet" href="assets/css/dit-chrome.css">
 </head>
 
 <body>
     <!-- ヘッダー -->
     <header class="app-bar">
-        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <a data-dit-logo href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer"><img src="assets/dit-lab.svg" alt="Dit-Lab."></a>
         <div class="app-name">
-            <h1>データ量</h1>
-            <p>単位を換算し、画像・音声・動画の容量を求める</p>
+            <p class="app-title">easy Informatix Calculator</p>
+            <a data-dit-credit="header" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
         </div>
-        <a href="index.html" class="back-link">分野一覧</a>
-        <button id="theme-toggle" aria-label="配色を切り替える"></button>
+        <button type="button" id="theme-toggle" data-dit-theme-toggle aria-label="ダークモード" aria-pressed="false"></button>
     </header>
 
     <main class="size-lesson container mx-auto px-4 py-8 max-w-5xl">
         <!-- タブナビゲーション -->
         <div class="lesson-tabs">
-            <div class="flex flex-wrap space-x-4">
+            <h1>データ量</h1>
+            <a href="index.html" class="back-link">分野一覧</a>
+            <div role="group" aria-label="データ量の表示切替">
                 <button data-tab="explanation" class="tab-button tab-button-active">説明</button>
                 <button data-tab="converter" class="tab-button tab-button-inactive">単位変換</button>
                 <button data-tab="image" class="tab-button tab-button-inactive">画像</button>
@@ -376,20 +379,16 @@
 
     <!-- フッター -->
     <footer>
-        <div class="container mx-auto px-4 py-8 text-center">
-            <p class="mb-2 text-gray-600 dark:text-gray-400">データ量学習</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                <a href="index.html" class="text-primary hover:underline">ホーム</a> |
-                <a href="base-conversion.html" class="text-primary hover:underline">基数変換</a> |
-                <a href="logical-operations.html" class="text-primary hover:underline">論理演算</a> |
-                <a href="shift-operation.html" class="text-primary hover:underline">シフト演算</a> |
-                <a href="complement.html" class="text-primary hover:underline">2の補数</a> |
-                <a href="floating-point.html" class="text-primary hover:underline">浮動小数点数</a>
-            </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
-            </p>
-        </div>
+        <nav aria-label="他の分野">
+            <a href="index.html">分野一覧</a>
+            <a href="base-conversion.html#converter">基数変換</a>
+            <a href="logical-operations.html#calculator">論理演算</a>
+            <a href="shift-operation.html#experience">シフト演算</a>
+            <a href="complement.html#calculator">2の補数</a>
+            <a href="floating-point.html#converter">浮動小数点数</a>
+        </nav>
+        <a data-dit-credit="footer" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
+        <p>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.</p>
     </footer>
 
     <script src="assets/js/main.js"></script>

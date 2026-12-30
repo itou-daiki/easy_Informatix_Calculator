@@ -179,7 +179,8 @@ test('どの教材も共通スクリプトの読み込み前に押したタブ�
     t.after(() => p.close());
     const failures = [];
     for (const [page, tab] of [['base-conversion','converter'], ['data-size','audio'],
-        ['floating-point','converter'], ['logical-operations','calculator'], ['shift-operation','experience']]) {
+        ['floating-point','converter'], ['logical-operations','calculator'], ['shift-operation','experience'],
+        ['complement','calculator']]) {
         let resume;
         const waiting = new Promise(resolve => { resume = resolve; });
         await p.route('**/assets/js/main.js', async route => {
@@ -194,7 +195,12 @@ test('どの教材も共通スクリプトの読み込み前に押したタブ�
             resume();
         }
         await p.waitForLoadState('domcontentloaded');
-        if (!await p.isVisible('[data-tab-content=' + tab + ']')) failures.push(page);
+        const linked = await p.locator('[data-tab][aria-pressed="true"]').evaluate(button =>
+            document.getElementById(button.getAttribute('aria-controls'))?.dataset.tabContent);
+        if (linked !== tab || new URL(p.url()).hash !== '#' + tab ||
+            !await p.isVisible('[data-tab-content=' + tab + ']')) {
+            failures.push(page);
+        }
     }
     assert.deepEqual(failures, []);
 });

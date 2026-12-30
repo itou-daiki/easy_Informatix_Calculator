@@ -2,26 +2,28 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script src="assets/js/initial-tab.js"></script>
+    <script src="assets/js/dit-theme.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>easy Informatix Calculator</title>
     <meta name="description" content="情報Ⅰに関する計算の手法と仕組みの理解を支援するWebアプリケーション">
     <link rel="stylesheet" href="assets/css/dit-foundation.css">
     <link rel="stylesheet" href="assets/css/custom.css">
+    <link rel="stylesheet" href="assets/css/dit-chrome.css">
 </head>
 <body>
     <!-- ヘッダー -->
     <header class="app-bar">
-        <a class="dit-link" href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer" aria-label="DIT-Lab（新しいタブで開く）"><img src="assets/dit-lab.png" alt="DIT-Lab" width="86" height="86"></a>
+        <a data-dit-logo href="https://dit-lab.jp/" target="_blank" rel="noopener noreferrer"><img src="assets/dit-lab.svg" alt="Dit-Lab."></a>
         <div class="app-name">
-            <h1>easy Informatix Calculator</h1>
-            <p>情報Ⅰ　数の表現とデータの計算</p>
+            <h1 class="app-title">easy Informatix Calculator</h1>
+            <a data-dit-credit="header" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
         </div>
-
-        <button id="theme-toggle" aria-label="配色を切り替える"></button>
+        <button type="button" id="theme-toggle" data-dit-theme-toggle aria-label="ダークモード" aria-pressed="false"></button>
     </header>
 
     <main>
-        <h2 class="topic-title">学ぶ分野を選ぶ</h2>
+        <h2 class="topic-title">学ぶ分野を選ぶ <small>情報Ⅰ　数の表現とデータの計算</small></h2>
         <nav class="topics" aria-label="情報Ⅰの計算分野">
             <a class="topic" href="base-conversion.html#converter">
                 <svg viewBox="0 0 192 96" role="img" aria-label="7は111、8は1000。8の位が増える">
@@ -88,12 +90,8 @@
     </main>
 
     <footer>
-        <div class="container mx-auto px-4 py-8 text-center">
-            <p class="mb-2 text-gray-600 dark:text-gray-400">easy Informatix Calculator</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                Created by Dit-Lab,(Daiki ITO)<br>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.
-            </p>
-        </div>
+        <a data-dit-credit="footer" href="https://dit-lab.jp/profile/" target="_blank" rel="noopener noreferrer">Created by Dit-Lab,(Daiki ITO)</a>
+        <p>© 2022-2025 <span class="font-semibold text-primary">Dit-Lab.(Daiki Ito)</span>. All Rights Reserved.</p>
     </footer>
 
     <script src="assets/js/main.js"></script>

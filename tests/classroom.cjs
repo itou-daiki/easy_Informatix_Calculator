@@ -191,13 +191,16 @@ for (const [name, answers] of Object.entries({
 
 test('全分野でラベル・横幅・ダーク切替と保持を確認する', async t => {
   const p = await open(t, '', 390);
+  await p.emulateMedia({ colorScheme: 'light' });
+  await p.waitForSelector('html[data-theme=light]');
   await p.click('#theme-toggle');
-  const selected = await p.locator('html').getAttribute('class');
+  const selected = await p.locator('html').getAttribute('data-theme');
+  assert.equal(selected, 'dark');
   const links = await p.locator('.topic').evaluateAll(items => items.map(item => item.href));
   assert.equal(links.length, 6);
   for (const link of links) {
     await p.goto(link);
-    assert.equal(await p.locator('html').getAttribute('class') || '', selected || '');
+    assert.equal(await p.locator('html').getAttribute('data-theme'), selected);
     for (const tab of await p.locator('[data-tab]').all()) {
       await tab.click();
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
